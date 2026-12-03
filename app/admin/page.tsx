@@ -20,6 +20,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { SagaraLogo } from "@/components/brand/SagaraLogo";
 import { DEFAULT_HERO_CONTENT } from "@/lib/fallback-data";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -263,31 +264,31 @@ export default function AdminDashboardPage() {
 
   if (authStatus !== "authenticated") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#040B14] font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE]">
+      <div className="flex min-h-screen items-center justify-center bg-[#030C16] font-mono text-xs uppercase tracking-[0.22em] text-[#5ED3D5]">
         MEMVERIFIKASI SESI ADMIN...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#040B14] text-[#E6F1F8]">
+    <div className="min-h-screen bg-[#030C16] text-[#EAF4F8]">
       {/* Header */}
-      <header className="border-b border-[#94D2EB]/15 bg-[#071324]/90 backdrop-blur-md">
+      <header className="border-b border-[#5ED3D5]/15 bg-[#061829]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="inline-block h-2.5 w-2.5 bg-[#FF5A1F]" />
+            <SagaraLogo variant="white" className="h-7 w-auto" />
             <span className="font-display text-sm font-bold tracking-[0.16em]">
-              SAGARA // MISSION CONTROL
+              SAGARA MISSION CONTROL
             </span>
-            <span className="hidden border-l border-[#94D2EB]/20 pl-3 font-mono text-[11px] text-[#22D3EE] sm:inline-block">
+            <span className="hidden border-l border-[#5ED3D5]/20 pl-3 font-mono text-[11px] text-[#5ED3D5] sm:inline-block">
               {userEmail}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 border border-[#94D2EB]/25 bg-[#040B14] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E6F1F8] transition-colors hover:border-[#22D3EE] hover:text-[#22D3EE]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5] hover:text-[#5ED3D5]"
             >
               <span>Public Site</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -295,7 +296,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 border border-[#FF5A1F]/40 bg-[#FF5A1F]/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF5A1F] transition-colors hover:bg-[#FF5A1F] hover:text-[#040B14]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/10 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF5A1F] transition-colors hover:bg-[#FF5A1F] hover:text-[#030C16]"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -308,9 +309,9 @@ export default function AdminDashboardPage() {
         {/* Toast Banner */}
         {toast && (
           <div
-            className={`mb-6 flex items-center gap-2.5 border p-4 font-mono text-xs ${
+            className={`mb-6 flex items-center gap-2.5 rounded-2xl border p-4 font-mono text-xs ${
               toast.type === "success"
-                ? "border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE]"
+                ? "border-[#5ED3D5]/40 bg-[#5ED3D5]/10 text-[#5ED3D5]"
                 : "border-red-400/40 bg-red-500/10 text-red-200"
             }`}
           >
@@ -320,14 +321,14 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Tab Bar */}
-        <div className="mb-8 flex flex-wrap gap-3 border-b border-[#94D2EB]/15 pb-4">
+        <div className="mb-8 inline-flex flex-wrap gap-2 rounded-full border border-[#5ED3D5]/20 bg-[#061829] p-1.5">
           <button
             type="button"
             onClick={() => setActiveTab("hero")}
-            className={`inline-flex items-center gap-2 border px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
               activeTab === "hero"
-                ? "border-[#FF5A1F] bg-[#FF5A1F] font-semibold text-[#040B14]"
-                : "border-[#94D2EB]/20 bg-[#071324] text-[#8EA8BD] hover:text-[#E6F1F8]"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
             }`}
           >
             <LayoutTemplate className="h-4 w-4" />
@@ -336,10 +337,10 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("gallery")}
-            className={`inline-flex items-center gap-2 border px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
               activeTab === "gallery"
-                ? "border-[#FF5A1F] bg-[#FF5A1F] font-semibold text-[#040B14]"
-                : "border-[#94D2EB]/20 bg-[#071324] text-[#8EA8BD] hover:text-[#E6F1F8]"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
             }`}
           >
             <ImagePlus className="h-4 w-4" />
@@ -352,14 +353,14 @@ export default function AdminDashboardPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleHeroSubmit}
-              className="space-y-4 border border-[#94D2EB]/20 bg-[#071324]/80 p-6 lg:col-span-7"
+              className="space-y-4 rounded-3xl border border-[#5ED3D5]/20 bg-[#061829]/80 p-6 lg:col-span-7"
             >
-              <div className="border-b border-[#94D2EB]/15 pb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]">
-                TABLE: site_content // MODE: {heroSchemaMeta.schemaMode}
+              <div className="border-b border-[#5ED3D5]/15 pb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#5ED3D5]">
+                TABLE: site_content · MODE: {heroSchemaMeta.schemaMode}
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Badge / Eyebrow
                 </label>
                 <input
@@ -369,12 +370,12 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setHeroForm((prev) => ({ ...prev, badge: e.target.value }))
                   }
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Hero Title
                 </label>
                 <input
@@ -384,12 +385,12 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setHeroForm((prev) => ({ ...prev, title: e.target.value }))
                   }
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Hero Subtitle
                 </label>
                 <input
@@ -402,12 +403,12 @@ export default function AdminDashboardPage() {
                       subtitle: e.target.value,
                     }))
                   }
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Mission Description
                 </label>
                 <textarea
@@ -420,13 +421,13 @@ export default function AdminDashboardPage() {
                       description: e.target.value,
                     }))
                   }
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                  <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                     Primary CTA Label
                   </label>
                   <input
@@ -439,11 +440,11 @@ export default function AdminDashboardPage() {
                         ctaPrimaryLabel: e.target.value,
                       }))
                     }
-                    className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                    className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                  <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                     Secondary CTA Label
                   </label>
                   <input
@@ -456,7 +457,7 @@ export default function AdminDashboardPage() {
                         ctaSecondaryLabel: e.target.value,
                       }))
                     }
-                    className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                    className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                   />
                 </div>
               </div>
@@ -464,7 +465,7 @@ export default function AdminDashboardPage() {
               <button
                 type="submit"
                 disabled={savingHero}
-                className="inline-flex items-center gap-2 bg-[#FF5A1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#040B14] transition-colors hover:bg-[#FF7340] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.02] disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 <span>{savingHero ? "SAVING..." : "SAVE HERO CONTENT"}</span>
@@ -472,28 +473,28 @@ export default function AdminDashboardPage() {
             </form>
 
             {/* Live Hero Preview */}
-            <div className="border border-[#94D2EB]/20 bg-[#071324]/50 p-6 lg:col-span-5">
+            <div className="rounded-3xl border border-[#5ED3D5]/20 bg-[#061829]/50 p-6 lg:col-span-5">
               <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF5A1F]">
                 LIVE HERO PREVIEW
               </div>
-              <div className="border border-[#94D2EB]/15 bg-[#040B14] p-5">
-                <div className="font-mono text-[10px] tracking-[0.18em] text-[#22D3EE]">
+              <div className="rounded-2xl border border-[#5ED3D5]/15 bg-[#030C16] p-6">
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#5ED3D5]">
                   {heroForm.badge}
                 </div>
-                <h2 className="mt-3 font-display text-3xl font-bold text-[#E6F1F8]">
+                <h2 className="mt-3 font-display text-3xl font-bold text-[#EAF4F8]">
                   {heroForm.title}
                 </h2>
-                <p className="mt-2 font-display text-base text-[#22D3EE]">
+                <p className="mt-2 font-serif text-lg italic text-[#5ED3D5]">
                   {heroForm.subtitle}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#8EA8BD]">
+                <p className="mt-3 text-sm leading-relaxed text-[#9BC2D6]">
                   {heroForm.description}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <span className="bg-[#FF5A1F] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase text-[#040B14]">
+                  <span className="rounded-full bg-[#FF5A1F] px-4 py-2 font-mono text-[11px] font-semibold uppercase text-[#030C16]">
                     {heroForm.ctaPrimaryLabel}
                   </span>
-                  <span className="border border-[#94D2EB]/25 px-3.5 py-2 font-mono text-[11px] uppercase text-[#E6F1F8]">
+                  <span className="rounded-full border border-[#5ED3D5]/25 px-4 py-2 font-mono text-[11px] uppercase text-[#EAF4F8]">
                     {heroForm.ctaSecondaryLabel}
                   </span>
                 </div>
@@ -508,14 +509,14 @@ export default function AdminDashboardPage() {
             {/* Upload Form */}
             <form
               onSubmit={handleUploadSubmit}
-              className="space-y-4 border border-[#94D2EB]/20 bg-[#071324]/80 p-6 lg:col-span-5"
+              className="space-y-4 rounded-3xl border border-[#5ED3D5]/20 bg-[#061829]/80 p-6 lg:col-span-5"
             >
-              <div className="border-b border-[#94D2EB]/15 pb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]">
+              <div className="border-b border-[#5ED3D5]/15 pb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#5ED3D5]">
                 UPLOAD TO BUCKET: sagara-images
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Pilih Gambar (Max 5MB)
                 </label>
                 <input
@@ -523,12 +524,12 @@ export default function AdminDashboardPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="block w-full border border-[#94D2EB]/25 bg-[#040B14] px-3 py-2 font-mono text-xs text-[#8EA8BD] file:mr-3 file:border-0 file:bg-[#FF5A1F] file:px-3 file:py-1.5 file:font-mono file:text-[11px] file:font-semibold file:uppercase file:text-[#040B14]"
+                  className="block w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3 py-2 font-mono text-xs text-[#9BC2D6] file:mr-3 file:rounded-full file:border-0 file:bg-[#FF5A1F] file:px-3.5 file:py-1.5 file:font-mono file:text-[11px] file:font-semibold file:uppercase file:text-[#030C16]"
                 />
               </div>
 
               {previewUrl && (
-                <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#94D2EB]/20 bg-[#040B14]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#5ED3D5]/20 bg-[#030C16]">
                   <Image
                     src={previewUrl}
                     alt="Preview upload"
@@ -540,7 +541,7 @@ export default function AdminDashboardPage() {
               )}
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Judul Dokumentasi
                 </label>
                 <input
@@ -549,12 +550,12 @@ export default function AdminDashboardPage() {
                   value={uploadTitle}
                   onChange={(e) => setUploadTitle(e.target.value)}
                   placeholder="Contoh: Uji Kolam ROV MK-II"
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Kategori
                 </label>
                 <div className="mb-2 flex flex-wrap gap-1.5">
@@ -563,10 +564,10 @@ export default function AdminDashboardPage() {
                       key={cat}
                       type="button"
                       onClick={() => setUploadCategory(cat)}
-                      className={`border px-2.5 py-1 font-mono text-[10px] uppercase ${
+                      className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase ${
                         uploadCategory === cat
-                          ? "border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]"
-                          : "border-[#94D2EB]/20 bg-[#040B14] text-[#8EA8BD]"
+                          ? "border-[#5ED3D5] bg-[#5ED3D5]/15 text-[#5ED3D5]"
+                          : "border-[#5ED3D5]/20 bg-[#030C16] text-[#9BC2D6]"
                       }`}
                     >
                       {cat}
@@ -578,12 +579,12 @@ export default function AdminDashboardPage() {
                   required
                   value={uploadCategory}
                   onChange={(e) => setUploadCategory(e.target.value)}
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
                   Keterangan / Caption
                 </label>
                 <textarea
@@ -591,14 +592,14 @@ export default function AdminDashboardPage() {
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
                   placeholder="Deskripsi singkat kegiatan..."
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#030C16] px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={uploading}
-                className="inline-flex w-full items-center justify-center gap-2 bg-[#FF5A1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#040B14] transition-colors hover:bg-[#FF7340] disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5A1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.01] disabled:opacity-50"
               >
                 <Upload className="h-4 w-4" />
                 <span>{uploading ? "UPLOADING..." : "UPLOAD GALLERY POST"}</span>
@@ -607,11 +608,11 @@ export default function AdminDashboardPage() {
 
             {/* Gallery List */}
             <div className="space-y-4 lg:col-span-7">
-              <div className="flex items-center justify-between border border-[#94D2EB]/20 bg-[#071324]/80 px-5 py-3 font-mono text-xs uppercase tracking-[0.18em]">
-                <span className="text-[#E6F1F8]">
+              <div className="flex items-center justify-between rounded-2xl border border-[#5ED3D5]/20 bg-[#061829]/80 px-5 py-3.5 font-mono text-xs uppercase tracking-[0.18em]">
+                <span className="text-[#EAF4F8]">
                   GALLERY POSTS ({galleryPosts.length})
                 </span>
-                <span className="text-[#22D3EE]">
+                <span className="text-[#5ED3D5]">
                   {gallerySource === "supabase"
                     ? "LIVE DATABASE"
                     : "FALLBACK PREVIEW"}
@@ -627,10 +628,10 @@ export default function AdminDashboardPage() {
                   return (
                     <div
                       key={post.id}
-                      className="flex flex-col justify-between border border-[#94D2EB]/20 bg-[#071324]/70"
+                      className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#5ED3D5]/20 bg-[#061829]/70"
                     >
                       <div>
-                        <div className="relative aspect-[16/10] w-full bg-[#040B14]">
+                        <div className="relative aspect-[16/10] w-full bg-[#030C16]">
                           <Image
                             src={post.imageUrl}
                             alt={post.title}
@@ -638,23 +639,23 @@ export default function AdminDashboardPage() {
                             unoptimized
                             className="object-cover"
                           />
-                          <span className="absolute left-3 top-3 border border-[#94D2EB]/25 bg-[#040B14]/85 px-2 py-0.5 font-mono text-[10px] uppercase text-[#22D3EE]">
+                          <span className="absolute left-3 top-3 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/85 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#5ED3D5]">
                             {post.category}
                           </span>
                         </div>
                         <div className="p-4">
-                          <h3 className="font-display text-base font-semibold text-[#E6F1F8]">
+                          <h3 className="font-display text-base font-bold text-[#EAF4F8]">
                             {post.title}
                           </h3>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#8EA8BD]">
+                          <p className="mt-1 line-clamp-2 text-xs text-[#9BC2D6]">
                             {post.caption}
                           </p>
                         </div>
                       </div>
 
-                      <div className="border-t border-[#94D2EB]/15 px-4 py-3">
+                      <div className="border-t border-[#5ED3D5]/15 px-4 py-3">
                         {isFallback ? (
-                          <span className="font-mono text-[10px] uppercase text-[#8EA8BD]">
+                          <span className="font-mono text-[10px] uppercase text-[#6CA1B4]">
                             Sample fallback item (upload foto pertama untuk
                             mengelola database)
                           </span>
@@ -667,7 +668,7 @@ export default function AdminDashboardPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="border border-[#94D2EB]/25 px-2.5 py-1 font-mono text-[10px] uppercase text-[#8EA8BD]"
+                                className="rounded-full border border-[#5ED3D5]/25 px-3 py-1 font-mono text-[10px] uppercase text-[#9BC2D6]"
                               >
                                 Batal
                               </button>
@@ -675,7 +676,7 @@ export default function AdminDashboardPage() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => handleDeletePost(post)}
-                                className="bg-red-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-white disabled:opacity-50"
+                                className="rounded-full bg-red-500 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-white disabled:opacity-50"
                               >
                                 {isDeleting ? "Menghapus..." : "Ya, Hapus"}
                               </button>
@@ -703,4 +704,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-

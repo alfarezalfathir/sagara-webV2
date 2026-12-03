@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
+import { RevealText } from "@/components/ui/RevealText";
 import type { GalleryPost } from "@/lib/types";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface GallerySectionProps {
   posts: GalleryPost[];
@@ -12,6 +17,9 @@ interface GallerySectionProps {
 }
 
 export function GallerySection({ posts, source }: GallerySectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [selectedPost, setSelectedPost] = useState<GalleryPost | null>(null);
 
@@ -28,6 +36,31 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
   }, [posts, activeCategory]);
 
   useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (!gridRef.current) return;
+      const items = gridRef.current.querySelectorAll<HTMLElement>(".lookbook-item");
+      items.forEach((item, idx) => {
+        gsap.fromTo(
+          item,
+          { y: idx % 2 === 0 ? -12 : 20 },
+          {
+            y: idx % 2 === 0 ? 12 : -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [filteredPosts.length]);
+
+  useEffect(() => {
     if (!selectedPost) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -40,32 +73,28 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="gallery"
-      className="relative border-b border-[#94D2EB]/15 bg-[#050E1B] py-20 sm:py-24"
+      className="relative py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10 flex flex-col justify-between gap-4 border-b border-[#94D2EB]/15 pb-6 lg:flex-row lg:items-end"
-        >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="mb-14 flex flex-col justify-between gap-6 border-b border-[#5ED3D5]/20 pb-6 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-[#FF5A1F]">
-              <Camera className="h-3.5 w-3.5" />
-              <span>
-                04 // MISSION ARCHIVE //{" "}
-                {source === "supabase" ? "LIVE STORAGE" : "SAMPLE ARCHIVE"}
-              </span>
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+              05 · ABYSSAL EXHIBITION (90M) ·{" "}
+              {source === "supabase" ? "LIVE STORAGE" : "SAMPLE ARCHIVE"}
             </div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#E6F1F8] sm:text-4xl">
-              GALERI RISET &amp; UJI COBA
-            </h2>
+            <RevealText className="mt-2">
+              <h2 className="font-display text-4xl font-bold tracking-tight text-[#EAF4F8] sm:text-5xl">
+                Galeri{" "}
+                <span className="font-serif font-normal italic text-[#5ED3D5]">
+                  Riset &amp; Ekspedisi
+                </span>
+              </h2>
+            </RevealText>
           </div>
 
-          {/* Category Filter Tabs */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/80 p-1.5">
             {categories.map((category) => {
               const isActive = category === activeCategory;
               return (
@@ -73,76 +102,89 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                  className={`relative rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
                     isActive
-                      ? "border-[#FF5A1F] bg-[#FF5A1F] text-[#040B14] font-semibold"
-                      : "border-[#94D2EB]/20 bg-[#071324] text-[#8EA8BD] hover:border-[#22D3EE] hover:text-[#E6F1F8]"
+                      ? "text-[#030C16] font-semibold"
+                      : "text-[#9BC2D6] hover:text-[#EAF4F8]"
                   }`}
                 >
-                  {category}
+                  {isActive && (
+                    <motion.span
+                      layoutId="galleryCatPill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-[#FF5A1F]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
                 </button>
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {filteredPosts.length === 0 ? (
-          <div className="border border-[#94D2EB]/15 bg-[#071324]/60 p-10 text-center font-mono text-xs uppercase tracking-[0.18em] text-[#8EA8BD]">
+          <div className="border-y border-[#5ED3D5]/15 py-14 text-center font-mono text-xs uppercase tracking-[0.18em] text-[#7CAFDF]">
             BELUM ADA DOKUMENTASI PADA KATEGORI INI.
           </div>
         ) : (
-          <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-            <AnimatePresence mode="popLayout">
-              {filteredPosts.map((post, idx) => (
-                <motion.article
+          <div ref={gridRef} className="grid gap-x-8 gap-y-14 md:grid-cols-12">
+            {filteredPosts.map((post, idx) => {
+              const isFeature = idx === 0 && filteredPosts.length >= 3;
+              const colSpan =
+                idx < 2
+                  ? isFeature
+                    ? "md:col-span-7"
+                    : "md:col-span-5"
+                  : "md:col-span-6";
+
+              return (
+                <article
                   key={post.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.3 }}
-                  className="group flex flex-col overflow-hidden border border-[#94D2EB]/20 bg-[#071324]/80 transition-colors hover:border-[#22D3EE]/50"
+                  className={`lookbook-item group ${colSpan}`}
                 >
                   <button
                     type="button"
+                    data-cursor="VIEW"
                     onClick={() => setSelectedPost(post)}
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#040B14] text-left"
-                    aria-label={`Perbesar ${post.title}`}
+                    className="block w-full text-left"
                   >
-                    <Image
-                      src={post.imageUrl}
-                      alt={post.title}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040B14]/85 via-transparent to-transparent" />
-                    <div className="absolute left-4 top-4 border border-[#94D2EB]/25 bg-[#040B14]/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#22D3EE] backdrop-blur-sm">
-                      {post.category}
+                    {/* Pure Uncluttered Photography Frame */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#5ED3D5]/20 bg-[#041425]">
+                      <Image
+                        src={post.imageUrl}
+                        alt={post.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 100vw, 55vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <span className="absolute left-4 top-4 rounded-full bg-[#030C16]/80 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[#5ED3D5]">
+                        FIG. {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#030C16]/80 text-[#EAF4F8] transition-colors group-hover:bg-[#FF5A1F] group-hover:text-[#030C16]">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
                     </div>
-                    <div className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-[#94D2EB]/25 bg-[#040B14]/80 text-[#E6F1F8] opacity-0 transition-opacity group-hover:opacity-100">
-                      <Maximize2 className="h-3.5 w-3.5" />
-                    </div>
-                    <div className="absolute bottom-4 left-4 font-mono text-[10px] tracking-[0.18em] text-[#FF5A1F]">
-                      IMG // {String(idx + 1).padStart(2, "0")}
+
+                    {/* Clean Editorial Caption Below Image */}
+                    <div className="mt-4 flex items-baseline justify-between gap-4 border-b border-[#5ED3D5]/15 pb-4">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5ED3D5]">
+                          {post.category}
+                        </span>
+                        <h3 className="mt-1 font-display text-xl font-bold text-[#EAF4F8] transition-colors group-hover:text-[#FF5A1F] sm:text-2xl">
+                          {post.title}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 max-w-xl text-xs leading-relaxed text-[#6CA1B4] sm:text-sm">
+                          {post.caption}
+                        </p>
+                      </div>
                     </div>
                   </button>
-
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <h3 className="font-display text-xl font-semibold text-[#E6F1F8] transition-colors group-hover:text-[#22D3EE]">
-                        {post.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#8EA8BD]">
-                        {post.caption}
-                      </p>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                </article>
+              );
+            })}
+          </div>
         )}
       </div>
 
@@ -154,30 +196,30 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedPost(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B14]/90 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#020810]/92 p-4 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl border border-[#94D2EB]/25 bg-[#071324]"
+              className="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-[#5ED3D5]/25 bg-[#04182B]"
             >
-              <div className="flex items-center justify-between border-b border-[#94D2EB]/15 px-5 py-3">
-                <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]">
+              <div className="flex items-center justify-between border-b border-[#5ED3D5]/15 px-6 py-4">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5ED3D5]">
                   {selectedPost.category}
-                </div>
+                </span>
                 <button
                   type="button"
                   onClick={() => setSelectedPost(null)}
-                  className="inline-flex h-8 w-8 items-center justify-center border border-[#94D2EB]/20 text-[#E6F1F8] hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#5ED3D5]/25 text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
                   aria-label="Tutup lightbox"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="relative aspect-[16/10] w-full bg-[#040B14]">
+              <div className="relative aspect-[16/10] w-full bg-[#030C16]">
                 <Image
                   src={selectedPost.imageUrl}
                   alt={selectedPost.title}
@@ -187,11 +229,11 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
                 />
               </div>
 
-              <div className="border-t border-[#94D2EB]/15 p-5">
-                <h3 className="font-display text-xl font-semibold text-[#E6F1F8]">
+              <div className="border-t border-[#5ED3D5]/15 p-6">
+                <h3 className="font-display text-xl font-bold text-[#EAF4F8]">
                   {selectedPost.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-[#8EA8BD]">
+                <p className="mt-1.5 text-sm text-[#9BC2D6]">
                   {selectedPost.caption}
                 </p>
               </div>
@@ -202,4 +244,3 @@ export function GallerySection({ posts, source }: GallerySectionProps) {
     </section>
   );
 }
-

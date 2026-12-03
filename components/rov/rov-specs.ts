@@ -8,6 +8,7 @@ export interface RovFocusSpec {
   description: string;
   cameraPos: [number, number, number];
   target: [number, number, number];
+  hotspotPos?: [number, number, number];
   specs: Array<{ label: string; value: string }>;
 }
 
@@ -16,76 +17,79 @@ export const ROV_FOCUS_SPECS: Record<RovFocusTarget, RovFocusSpec> = {
     id: "overview",
     code: "SYS-00",
     label: "Overview",
-    title: "SAGARA MK-II // 6-DOF Observation ROV",
+    title: "Sagara ROV — Twin-Pontoon 6-DOF Architecture",
     description:
-      "Arsitektur open-frame modular dengan pusat apung syntactic foam (#FF5A1F) di bagian atas dan pusat massa baterai/aktuator di bawah untuk kestabilan pasif di arus laut.",
-    cameraPos: [3.2, 1.8, 3.6],
-    target: [0, 0.05, 0],
+      "Desain autentik Sagara Itenas dengan twin buoyancy pontoons oranye di sisi atas, silinder elektronik akrilik sentral, rangka samping carbon-anodized, dan lengan manipulator memanjang di haluan.",
+    cameraPos: [3.25, 1.55, 3.35],
+    target: [0, 0.0, 0.15],
     specs: [
       { label: "Max Depth", value: "100M (11 ATM)" },
-      { label: "Propulsion", value: "6x Vectored BLDC" },
-      { label: "Tether", value: "300m Neutrally Buoyant" },
+      { label: "Propulsion", value: "6x Vectored Thrusters" },
+      { label: "Frame", value: "Carbon / Al-6061" },
     ],
   },
   dome: {
     id: "dome",
     code: "OPT-01",
     label: "Optical Dome",
-    title: "Pressurized Acrylic Dome & Low-Light Vision",
+    title: "Central Acrylic Cylinder & Front Dome",
     description:
-      "Kubah akrilik hemisferis bertekanan dengan kamera wide-angle HD 1080p, cincin telemetry cyan, serta sepasang lampu sorot LED subsea 3000 lumens.",
-    cameraPos: [0.35, 0.35, 2.25],
-    target: [0, 0.02, 0.72],
+      "Tabung tekanan transparan yang terekspos di antara dua pontoon apung, dilengkapi kubah akrilik hemisferis, cincin segel presisi, dan modul kamera wide-angle low-light.",
+    cameraPos: [0.48, 0.42, 2.25],
+    target: [0, 0.16, 0.56],
+    hotspotPos: [0, 0.2, 0.72],
     specs: [
-      { label: "Enclosure", value: "Cast Acrylic 12mm" },
-      { label: "Illumination", value: "2x 1500 lm LED" },
-      { label: "Vision", value: "OpenCV / AprilTag" },
-    ],
-  },
-  thrusters: {
-    id: "thrusters",
-    code: "PRP-02",
-    label: "6-DOF Thrusters",
-    title: "6-Axis Vectored Brushless Propulsion",
-    description:
-      "Empat thruster horizontal bersudut 45° untuk gerak surge, sway, dan yaw presisi, ditambah dua thruster vertikal untuk depth-hold dan kontrol pitch.",
-    cameraPos: [-2.6, 0.9, -1.9],
-    target: [-0.55, 0.0, -0.35],
-    specs: [
-      { label: "Thrust Output", value: "5.2 kgf / unit" },
-      { label: "Control Loop", value: "400 Hz PID" },
-      { label: "Shroud", value: "Kort Nozzle" },
+      { label: "Enclosure", value: "Cast Acrylic Dome" },
+      { label: "Vision", value: "HD Wide-Angle" },
+      { label: "Sealing", value: "Dual O-Ring" },
     ],
   },
   buoyancy: {
     id: "buoyancy",
-    code: "HUL-03",
-    label: "Buoyancy Hull",
-    title: "High-Visibility Syntactic Foam Hull",
+    code: "HUL-02",
+    label: "Twin Pontoons",
+    title: "Twin Split Syntactic Foam Pontoons",
     description:
-      "Blok apung komposit oranye berdensitas rendah (#FF5A1F) yang memberikan daya apung positif terkontrol dan visibilitas tinggi saat recovery permukaan.",
-    cameraPos: [1.85, 2.05, 1.45],
-    target: [0, 0.42, 0],
+      "Sepasang blok apung oranye kembar yang menjaga kestabilan roll-pitch secara pasif sekaligus melindungi silinder elektronik utama dan memuat stiker identitas Itenas × Sagara.",
+    cameraPos: [1.9, 1.75, 1.65],
+    target: [0.42, 0.34, 0],
+    hotspotPos: [0.46, 0.46, 0.15],
     specs: [
-      { label: "Material", value: "Syntactic Foam PU" },
-      { label: "Chassis", value: "Anodized Al-6061" },
-      { label: "Net Buoyancy", value: "+0.8 N Trim" },
+      { label: "Layout", value: "Split Twin Pod" },
+      { label: "Ballast", value: "Lower Orange Skids" },
+      { label: "Trim", value: "+0.8 N Positive" },
+    ],
+  },
+  thrusters: {
+    id: "thrusters",
+    code: "PRP-03",
+    label: "6-DOF Thrusters",
+    title: "Shrouded Vectored BLDC Propulsion",
+    description:
+      "Enam unit thruster berselubung nozzle (4 horizontal vektor & 2 vertikal) di bagian dalam dan buritan rangka untuk manuver 6-DOF presisi di bawah arus kolam maupun laut.",
+    cameraPos: [-2.45, 0.65, -2.05],
+    target: [-0.42, -0.04, -0.25],
+    hotspotPos: [-0.52, -0.05, -0.42],
+    specs: [
+      { label: "Thrust", value: "5.2 kgf / unit" },
+      { label: "Blades", value: "High-Pitch 3/4-Blade" },
+      { label: "Control", value: "400 Hz PID" },
     ],
   },
   manipulator: {
     id: "manipulator",
     code: "ARM-04",
     label: "Manipulator",
-    title: "Dual-Jaw Subsea Sample Gripper",
+    title: "Extended Bow Dual-Jaw Manipulator",
     description:
-      "Lengan manipulator dua jari beraktuator torsi tinggi di sisi bawah haluan untuk pengambilan sampel biologis, pembukaan katup, dan tugas intervensi.",
-    cameraPos: [1.35, -0.35, 2.2],
-    target: [0, -0.36, 0.88],
+      "Lengan manipulator memanjang di bagian bawah haluan dengan mekanisme penjepit dua rahang berwarna oranye untuk mengambil objek misi, memutar katup, dan inspeksi dekat.",
+    cameraPos: [1.55, -0.1, 2.55],
+    target: [0, -0.32, 1.05],
+    hotspotPos: [0, -0.28, 1.25],
     specs: [
-      { label: "Grip Force", value: "45 N Peak" },
-      { label: "Jaw Opening", value: "95 mm" },
-      { label: "Actuation", value: "Waterproof Servo" },
+      { label: "Reach", value: "520 mm Forward" },
+      { label: "Gripper", value: "2-Jaw Articulated" },
+      { label: "Actuator", value: "Waterproof Servo" },
     ],
   },
 };
-

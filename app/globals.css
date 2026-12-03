@@ -1,75 +1,122 @@
 @import "tailwindcss";
 
 :root {
-  --abyss: #040b14;
-  --deep-surface: #071324;
-  --elevated-panel: #0c1d33;
+  --abyss: #030c16;
+  --deep-water: #061829;
+  --ocean-blue: #084e81;
+  --teal-green: #329290;
+  --turquoise: #5ed3d5;
+  --steel-blue: #3b7db0;
+  --dusty-blue: #6ca1b4;
+  --soft-blue: #7cafdf;
+  --seafoam-paper: #f3f7fa;
+  --ink-navy: #041b2d;
   --rov-orange: #ff5a1f;
-  --cyan-sonar: #22d3ee;
-  --ice-text: #e6f1f8;
-  --muted-slate: #8ea8bd;
-  --hairline: rgba(148, 210, 235, 0.14);
+  --ice-text: #eaf4f8;
 }
 
 @theme inline {
   --color-background: var(--abyss);
   --color-foreground: var(--ice-text);
-  --color-surface: var(--deep-surface);
-  --color-panel: var(--elevated-panel);
+  --color-ocean: var(--ocean-blue);
+  --color-teal: var(--teal-green);
+  --color-turquoise: var(--turquoise);
+  --color-steel: var(--steel-blue);
+  --color-dusty: var(--dusty-blue);
+  --color-soft: var(--soft-blue);
   --color-accent: var(--rov-orange);
-  --color-sonar: var(--cyan-sonar);
-  --color-muted: var(--muted-slate);
-  --font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-display), "Syne", system-ui, sans-serif;
+  --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
 }
 
-html {
-  background-color: #040b14;
-  color: #e6f1f8;
-  scroll-behavior: smooth;
-}
-
+html,
 body {
-  background-color: #040b14;
-  color: #e6f1f8;
-  overflow-x: hidden;
+  background-color: #030c16;
+  color: #eaf4f8;
+  overflow-x: clip;
 }
 
-/* Underwater telemetry grid backdrop */
-.sonar-grid {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Lenis smooth scroll base integration */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
 
-.sonar-radial {
-  background: radial-gradient(
-    ellipse 70% 50% at 50% 0%,
-    rgba(34, 211, 238, 0.12) 0%,
-    rgba(7, 19, 36, 0.5) 55%,
-    #040b14 100%
-  );
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
-.hairline-border {
-  border-color: rgba(148, 210, 235, 0.14);
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
-/* Custom deep-sea scrollbar */
+@media (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button {
+    cursor: none !important;
+  }
+}
+
+/* Lightweight GPU-only waterline ripple drift */
+@keyframes waveSlide {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-wave-slow {
+  animation: waveSlide 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-wave-fast {
+  animation: waveSlide 7s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+/* Seamless horizontal marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Minimal deep-sea scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #040b14;
+  background: #030c16;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(34, 211, 238, 0.25);
-  border-radius: 3px;
+  background: rgba(94, 211, 213, 0.3);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

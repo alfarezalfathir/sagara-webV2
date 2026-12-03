@@ -18,9 +18,13 @@ import { DepthMeter } from "./DepthMeter";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { Preloader } from "./Preloader";
+import { CustomCursor } from "./ui/CustomCursor";
+import { OceanScrollEnvironment } from "./ui/OceanScrollEnvironment";
+import { SmoothScrollProvider } from "./ui/SmoothScrollProvider";
 import { FleetAndCrewSection } from "./sections/FleetAndCrewSection";
-import { GallerySection } from "./sections/GallerySection";
+import { DivePortalGallery } from "./sections/DivePortalGallery";
 import { HeroSection } from "./sections/HeroSection";
+import { PhilosophySection } from "./sections/PhilosophySection";
 import { RovShowcaseSection } from "./sections/RovShowcaseSection";
 
 export function HomePortfolio() {
@@ -68,25 +72,31 @@ export function HomePortfolio() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#040B14] text-[#E6F1F8]">
-      <Preloader />
-      <Navbar />
-      <DepthMeter />
+    <SmoothScrollProvider>
+      <div className="relative min-h-screen text-[#EAF4F8]">
+        <OceanScrollEnvironment />
+        <Preloader />
+        <CustomCursor />
+        <Navbar />
+        <DepthMeter />
 
-      <main>
-        <HeroSection hero={hero} />
-        <RovShowcaseSection />
-        <FleetAndCrewSection
-          vehicles={vehicles}
-          members={members}
-          vehiclesSource={vehiclesSource}
-          membersSource={membersSource}
-        />
-        <GallerySection posts={posts} source={postsSource} />
-      </main>
+        <main className="relative z-10">
+          <HeroSection hero={hero} />
+          <PhilosophySection />
+          <RovShowcaseSection />
+          <FleetAndCrewSection
+            vehicles={vehicles}
+            members={members}
+            vehiclesSource={vehiclesSource}
+            membersSource={membersSource}
+          />
+          <DivePortalGallery posts={posts} source={postsSource} />
+        </main>
 
-      <Footer />
-    </div>
+        <div className="relative z-10">
+          <Footer />
+        </div>
+      </div>
+    </SmoothScrollProvider>
   );
 }
-

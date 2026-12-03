@@ -1,119 +1,107 @@
 "use client";
 
-import { useState } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const DEPTH_ANCHORS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const DEPTH_POINTS = [
   { depth: 0, label: "SURFACE", href: "#mission" },
-  { depth: 30, label: "3D ROV", href: "#rov-viewer" },
-  { depth: 60, label: "INDEX", href: "#fleet-index" },
-  { depth: 90, label: "ARCHIVE", href: "#gallery" },
+  { depth: 25, label: "FILOSOFI", href: "#philosophy" },
+  { depth: 50, label: "3D ROV", href: "#rov-viewer" },
+  { depth: 75, label: "INDEX", href: "#fleet-index" },
+  { depth: 95, label: "ARCHIVE", href: "#gallery" },
 ];
 
-function getOceanZone(meters: number): string {
-  if (meters < 15) return "SURFACE ZONE";
-  if (meters < 45) return "EPIPELAGIC";
-  if (meters < 80) return "MESOPELAGIC";
-  return "ABYSSAL FLOOR";
-}
-
 export function DepthMeter() {
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    restDelta: 0.001,
-  });
+  const barRef = useRef<HTMLDivElement>(null);
+  const desktopTextRef = useRef<HTMLSpanElement>(null);
+  const mobileTextRef = useRef<HTMLSpanElement>(null);
 
-  const depthMotion = useTransform(smoothProgress, [0, 1], [0, 100]);
-  const barHeight = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
-  const [depthValue, setDepthValue] = useState(0);
+  useEffect(() => {
+    const st = ScrollTrigger.create({
+      trigger: document.documentElement,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => {
+        const pct = Math.max(0, Math.min(1, self.progress));
+        const meters = (pct * 100).toFixed(1).padStart(4, "0");
 
-  useMotionValueEvent(depthMotion, "change", (latest) => {
-    setDepthValue(Math.max(0, Math.min(100, Math.round(latest * 10) / 10)));
-  });
+        if (barRef.current) {
+          barRef.current.style.height = `${(pct * 100).toFixed(2)}%`;
+        }
+        if (desktopTextRef.current) {
+          desktopTextRef.current.textContent = meters;
+        }
+        if (mobileTextRef.current) {
+          mobileTextRef.current.textContent = meters;
+        }
+      },
+    });
 
-  const formattedDepth = depthValue.toFixed(1).padStart(4, "0");
-  const zone = getOceanZone(depthValue);
+    return () => {
+      st.kill();
+    };
+  }, []);
 
   return (
     <>
-      {/* Desktop Vertical Depth Rail */}
+      {/* Minimalist Vertical Hairline Rail (Desktop, 0 React re-renders on scroll) */}
       <aside
         aria-label="Scroll Depth Meter"
-        className="pointer-events-none fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 xl:flex"
+        className="pointer-events-none fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 xl:flex flex-col items-end gap-4"
       >
-        <div className="pointer-events-auto flex flex-col items-end gap-3 border border-[#94D2EB]/15 bg-[#040B14]/85 px-3 py-4 backdrop-blur-md">
-          <div className="text-right">
-            <div className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#8EA8BD]">
-              DEPTH METER
-            </div>
-            <div className="font-mono text-lg font-semibold tabular-nums text-[#FF5A1F]">
-              {formattedDepth}M
-            </div>
-            <div className="font-mono text-[9px] tracking-[0.16em] text-[#22D3EE]">
-              {zone}
-            </div>
+        <div className="font-mono text-[11px] font-medium tabular-nums tracking-[0.16em] text-[#5ED3D5]">
+          <span ref={desktopTextRef} className="text-[#FF5A1F]">
+            00.0
+          </span>
+          M
+        </div>
+
+        <div className="pointer-events-auto relative flex h-52 items-center gap-3">
+          <div className="flex h-full flex-col justify-between py-0.5 text-right">
+            {DEPTH_POINTS.map((point) => (
+              <a
+                key={point.href}
+                href={point.href}
+                data-cursor={point.label}
+                className="group flex items-center justify-end gap-2"
+              >
+                <span className="font-mono text-[9px] tracking-[0.18em] text-[#6CA1B4] opacity-0 transition-opacity group-hover:text-[#EAF4F8] group-hover:opacity-100">
+                  {point.label}
+                </span>
+                <span className="block h-1.5 w-1.5 rounded-full bg-[#5ED3D5]/55 transition-all group-hover:scale-125 group-hover:bg-[#FF5A1F]" />
+              </a>
+            ))}
           </div>
 
-          <div className="relative flex h-56 items-center gap-3 pr-1">
-            {/* Section anchor ticks */}
-            <div className="flex h-full flex-col justify-between text-right font-mono text-[9px] tracking-[0.14em]">
-              {DEPTH_ANCHORS.map((anchor) => {
-                const active = Math.abs(depthValue - anchor.depth) < 18;
-                return (
-                  <a
-                    key={anchor.href}
-                    href={anchor.href}
-                    className={`transition-colors ${
-                      active
-                        ? "text-[#E6F1F8]"
-                        : "text-[#8EA8BD]/60 hover:text-[#22D3EE]"
-                    }`}
-                  >
-                    {String(anchor.depth).padStart(2, "0")}M // {anchor.label}
-                  </a>
-                );
-              })}
-              <span className="text-[#8EA8BD]/45">100M // TRENCH</span>
-            </div>
-
-            {/* Vertical Track + Ruler Ticks */}
-            <div className="relative h-full w-2.5 bg-[#0C1D33]">
-              <motion.div
-                className="w-full bg-gradient-to-b from-[#22D3EE] to-[#FF5A1F]"
-                style={{ height: barHeight }}
-              />
-              <div className="pointer-events-none absolute inset-0 flex flex-col justify-between py-0.5">
-                {Array.from({ length: 11 }).map((_, idx) => (
-                  <span
-                    key={idx}
-                    className="block h-[1px] w-full bg-[#040B14]/70"
-                  />
-                ))}
-              </div>
-            </div>
+          <div className="relative h-full w-[2px] overflow-hidden rounded-full bg-[#5ED3D5]/20">
+            <div
+              ref={barRef}
+              style={{ height: "0%" }}
+              className="w-full rounded-full bg-gradient-to-b from-[#5ED3D5] via-[#329290] to-[#FF5A1F]"
+            />
           </div>
+        </div>
+
+        <div className="font-mono text-[9px] tracking-[0.2em] text-[#6CA1B4]">
+          100M
         </div>
       </aside>
 
-      {/* Mobile / Tablet Compact Depth Pill */}
+      {/* Mobile Compact Depth Pill */}
       <div className="pointer-events-none fixed bottom-4 right-4 z-30 xl:hidden">
-        <div className="flex items-center gap-2.5 border border-[#94D2EB]/20 bg-[#040B14]/90 px-3 py-1.5 font-mono text-[11px] backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-[#22D3EE]" />
-          <span className="text-[#8EA8BD]">DEPTH</span>
-          <span className="font-semibold tabular-nums text-[#FF5A1F]">
-            {formattedDepth}M
+        <div className="flex items-center gap-2 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/85 px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#5ED3D5]" />
+          <span className="tabular-nums text-[#EAF4F8]">
+            <span ref={mobileTextRef} className="text-[#FF5A1F]">
+              00.0
+            </span>
+            M
           </span>
         </div>
       </div>
     </>
   );
 }
-

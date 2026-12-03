@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import {
+  Syne,
+  Instrument_Serif,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const syne = Syne({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const inter = Inter({
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -21,9 +33,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sagara Itenas — ROV Team | Institut Teknologi Nasional Bandung",
+  title: "Sagara Itenas — Tim ROV Institut Teknologi Nasional Bandung",
   description:
-    "Tim Riset & Inovasi Wahana Bawah Air (ROV) Sagara Itenas — Institut Teknologi Nasional Bandung. Eksplorasi laut dalam, sistem kendali 6-DOF, dan rekayasa maritim.",
+    "Menjelajah Kedalaman, Membangun Masa Depan. Tim Riset & Rekayasa Remotely Operated Vehicle (ROV) Institut Teknologi Nasional Bandung.",
   keywords: [
     "Sagara Itenas",
     "ROV",
@@ -38,9 +50,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full scroll-smooth antialiased`}
+      className={`${syne.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased`}
     >
-      <body className="min-h-full bg-[#040B14] font-sans text-[#E6F1F8] selection:bg-[#FF5A1F] selection:text-[#040B14]">
+      <body className="min-h-screen bg-[#030C16] font-sans text-[#EAF4F8] selection:bg-[#FF5A1F] selection:text-[#030C16]">
         {children}
       </body>
     </html>

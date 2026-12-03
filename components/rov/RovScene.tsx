@@ -55,16 +55,34 @@ function CameraRig({ focus, autoRotate, resetCounter }: CameraRigProps) {
       enableDamping
       dampingFactor={0.07}
       enablePan={false}
-      minDistance={1.5}
-      maxDistance={7.0}
-      minPolarAngle={0.25}
+      minDistance={1.55}
+      maxDistance={6.8}
+      minPolarAngle={0.22}
       maxPolarAngle={Math.PI * 0.72}
       autoRotate={autoRotate}
-      autoRotateSpeed={0.85}
+      autoRotateSpeed={0.75}
       onStart={() => {
         transitioning.current = false;
       }}
     />
+  );
+}
+
+function SonarFloorRings() {
+  return (
+    <group position={[0, -1.18, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {[1.1, 2.0, 3.0, 4.2].map((radius, idx) => (
+        <mesh key={radius}>
+          <ringGeometry args={[radius - 0.012, radius, 64]} />
+          <meshBasicMaterial
+            color="#5ED3D5"
+            transparent
+            opacity={0.22 - idx * 0.04}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -73,7 +91,9 @@ export interface RovSceneProps {
   thrusterBoost: boolean;
   autoRotate: boolean;
   resetCounter: number;
+  paused?: boolean;
   modelUrl?: string;
+  onSelectFocus: (focus: RovFocusTarget) => void;
 }
 
 export default function RovScene({
@@ -81,37 +101,41 @@ export default function RovScene({
   thrusterBoost,
   autoRotate,
   resetCounter,
+  paused = false,
   modelUrl,
+  onSelectFocus,
 }: RovSceneProps) {
   return (
     <Canvas
-      shadows
-      dpr={[1, 2]}
-      camera={{ position: [3.2, 1.8, 3.6], fov: 42, near: 0.1, far: 45 }}
+      frameloop={paused ? "never" : "always"}
+      dpr={[1, 1.5]}
+      camera={{ position: [3.25, 1.55, 3.35], fov: 40, near: 0.1, far: 45 }}
       className="h-full w-full"
     >
-      <color attach="background" args={["#040B14"]} />
-      <fog attach="fog" args={["#040B14", 5.5, 14]} />
+      <color attach="background" args={["#030C16"]} />
+      <fog attach="fog" args={["#030C16", 5.2, 13.5]} />
 
-      {/* Deep-sea lighting rig */}
-      <ambientLight intensity={0.45} color="#7DD3FC" />
+      {/* Dramatic Subsea Studio Lighting */}
+      <ambientLight intensity={0.42} color="#7CAFDF" />
       <directionalLight
-        position={[4, 6, 4]}
-        intensity={1.7}
-        color="#E0F7FF"
+        position={[3.5, 6, 4.5]}
+        intensity={1.8}
+        color="#EAF4F8"
         castShadow
       />
-      <pointLight position={[-3, 1.5, -2.5]} intensity={1.3} color="#22D3EE" />
-      <pointLight position={[2.2, -1.2, 2.5]} intensity={0.9} color="#FF5A1F" />
+      <pointLight position={[-3.2, 1.6, -2.6]} intensity={1.6} color="#5ED3D5" />
+      <pointLight position={[2.6, 0.8, 2.8]} intensity={1.1} color="#084E81" />
+      <pointLight position={[0, -1.4, 2.2]} intensity={0.75} color="#FF5A1F" />
 
-      {/* Subtle Seabed Sonar Grid */}
-      <gridHelper
-        args={[12, 24, "#155E75", "#0C1D33"]}
-        position={[0, -1.25, 0]}
+      <SonarFloorRings />
+
+      <RovModel
+        thrusterBoost={thrusterBoost || focus === "thrusters"}
+        modelUrl={modelUrl}
+        activeFocus={focus}
+        onSelectFocus={onSelectFocus}
       />
-
-      <RovModel thrusterBoost={thrusterBoost || focus === "thrusters"} modelUrl={modelUrl} />
-      <RovBubbles count={110} />
+      <RovBubbles count={65} />
 
       <CameraRig
         focus={focus}
@@ -121,4 +145,3 @@ export default function RovScene({
     </Canvas>
   );
 }
-

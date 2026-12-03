@@ -1,13 +1,13 @@
 import type { HeroContent, Vehicle, TeamMember, GalleryPost } from "./types";
 
 export const DEFAULT_HERO_CONTENT: HeroContent = {
-  badge: "ITENAS BANDUNG // UNDERWATER ROBOTICS UNIT",
+  badge: "TIM ROV ITENAS BANDUNG · ROBOTIKA BAWAH AIR",
   title: "SAGARA ITENAS",
-  subtitle: "Deep-Sea Remotely Operated Vehicle Engineering & Marine Telemetry",
+  subtitle: "Menjelajah Kedalaman, Membangun Masa Depan",
   description:
-    "Tim riset dan rekayasa wahana robotika bawah air Institut Teknologi Nasional Bandung. Merancang ROV kelas observasi 6-DOF berpresisi tinggi untuk inspeksi struktur maritim, pemetaan sonar, dan kompetisi robotika bawah air.",
+    "Tim riset wahana robotika bawah air Institut Teknologi Nasional Bandung. Mengembangkan ROV twin-pontoon 6-DOF berpresisi tinggi dengan semangat Kedalaman, Solidaritas, dan Inovasi.",
   ctaPrimaryLabel: "Inspect 3D ROV",
-  ctaSecondaryLabel: "Explore Fleet Index",
+  ctaSecondaryLabel: "Dock Filosofis",
 };
 
 export const FALLBACK_VEHICLES: Vehicle[] = [
@@ -22,7 +22,7 @@ export const FALLBACK_VEHICLES: Vehicle[] = [
     thrusters: "6x Vectored BLDC",
     dimensions: "540 x 420 x 340 mm",
     description:
-      "Wahana generasi kedua dengan rangka terbuka aluminium 6061 anodized, kubah optik akrilik bertekanan, 6 thruster vektor untuk kendali 6-DOF penuh, serta manipulator dua jari untuk misi pengambilan sampel.",
+      "Wahana utama Sagara Itenas dengan twin split orange buoyancy pontoons, silinder akrilik transparan sentral, rangka samping carbon-anodized, dan lengan manipulator memanjang di bagian haluan.",
   },
   {
     id: "veh-sagara-mk1",
@@ -35,7 +35,7 @@ export const FALLBACK_VEHICLES: Vehicle[] = [
     thrusters: "4x Horizontal + 2x Vertical",
     dimensions: "480 x 380 x 310 mm",
     description:
-      "Platform pengujian awal sistem kontrol PID kedalaman, kamera stereo low-light, serta modul komunikasi tether Ethernet berkecepatan tinggi untuk manuver kolam dan perairan dangkal.",
+      "Platform pengujian awal sistem kendali PID kedalaman, kamera wide-angle low-light, serta modul komunikasi tether berkecepatan tinggi untuk manuver kolam dan perairan dangkal.",
   },
   {
     id: "veh-baruna-proto",
@@ -48,7 +48,7 @@ export const FALLBACK_VEHICLES: Vehicle[] = [
     thrusters: "4x Basic Thruster",
     dimensions: "420 x 340 x 280 mm",
     description:
-      "Purwarupa pertama Sagara Itenas berbasis rangka PVC-komposit yang memvalidasi waterproofing enclosure, distribusi daya baterai LiPo/tether, dan kontrol permukaan dasar.",
+      "Purwarupa pertama Sagara Itenas yang memvalidasi waterproofing enclosure akrilik, distribusi daya baterai LiPo, dan kontrol permukaan dasar.",
   },
 ];
 
@@ -122,28 +122,28 @@ export const FALLBACK_TEAM_MEMBERS: TeamMember[] = [
 export const FALLBACK_GALLERY_POSTS: GalleryPost[] = [
   {
     id: "gal-01",
-    title: "Sagara MK-II Underwater Competition Deployment",
+    title: "Sagara MK-II Deep-Sea Deployment",
     category: "Competition",
     caption:
-      "Uji manuver presisi SAGARA MK-II pada misi inspeksi pipa bawah air dan pengenalan target visual.",
-    imageUrl: "/images/gallery-competition.svg",
+      "Uji manuver presisi SAGARA MK-II pada misi inspeksi pipa bawah air dan intervensi manipulator.",
+    imageUrl: "/images/rov-mission-depth.jpg",
     createdAt: "2025-09-14T08:00:00Z",
   },
   {
     id: "gal-02",
-    title: "6-DOF Vectored Thruster Calibration",
+    title: "Waterline Submersion & Buoyancy Calibration",
     category: "Pool Test",
     caption:
-      "Kalibrasi kestabilan roll-pitch-yaw dan penyeimbangan syntactic foam pada kolam uji kedalaman 5 meter.",
-    imageUrl: "/images/gallery-pooltest.svg",
+      "Kalibrasi kestabilan roll-pitch-yaw dan penyeimbangan twin buoyancy pontoons di batas permukaan air.",
+    imageUrl: "/images/ocean-surface-waterline.jpg",
     createdAt: "2025-08-22T10:30:00Z",
   },
   {
     id: "gal-03",
-    title: "Aluminum 6061 Chassis & Acrylic Dome Machining",
+    title: "Side-Frame & Acrylic Dome Machining",
     category: "Fabrication",
     caption:
-      "Proses manufaktur rangka CNC dan pengujian tekanan hidrostatis housing elektronik utama.",
+      "Proses fabrikasi rangka samping, ballast skids, dan pengujian tekanan hidrostatis tabung akrilik.",
     imageUrl: "/images/gallery-fabrication.svg",
     createdAt: "2025-07-11T14:15:00Z",
   },
@@ -157,4 +157,3 @@ export const FALLBACK_GALLERY_POSTS: GalleryPost[] = [
     createdAt: "2025-06-03T09:00:00Z",
   },
 ];
-

@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Cpu, Layers, Users } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { MarqueeBand } from "@/components/ui/MarqueeBand";
+import { RevealText } from "@/components/ui/RevealText";
 import type { TeamMember, Vehicle } from "@/lib/types";
 
 interface FleetAndCrewSectionProps {
@@ -12,14 +14,14 @@ interface FleetAndCrewSectionProps {
   membersSource: "supabase" | "fallback";
 }
 
-function statusBadgeClasses(status: string): string {
+function statusPillStyle(status: string): string {
   switch (status.toUpperCase()) {
     case "ACTIVE":
-      return "border-[#22D3EE]/40 bg-[#22D3EE]/15 text-[#22D3EE]";
+      return "border-[#5ED3D5]/50 bg-[#5ED3D5]/15 text-[#5ED3D5]";
     case "STANDBY":
-      return "border-[#FF5A1F]/40 bg-[#FF5A1F]/15 text-[#FF5A1F]";
+      return "border-[#FF5A1F]/50 bg-[#FF5A1F]/15 text-[#FF5A1F]";
     default:
-      return "border-[#94D2EB]/25 bg-[#0C1D33] text-[#8EA8BD]";
+      return "border-[#6CA1B4]/35 bg-[#04182B] text-[#6CA1B4]";
   }
 }
 
@@ -47,83 +49,71 @@ export function FleetAndCrewSection({
   return (
     <section
       id="fleet-index"
-      className="relative border-b border-[#94D2EB]/15 bg-[#040B14] py-20 sm:py-24"
+      className="relative pt-24 pb-24 sm:pt-32 sm:pb-32"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Part A: Vehicle Structural Index */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10 flex flex-col justify-between gap-4 border-b border-[#94D2EB]/15 pb-6 md:flex-row md:items-end"
-        >
+      {/* Part A: Unboxed Full-Width Hairline Vehicle Ledger */}
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[#5ED3D5]/25 pb-6 md:flex-row md:items-end">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#FF5A1F]">
-              03 // STRUCTURAL FLEET &amp; DIVISION INDEX
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+              04 · BATHYPELAGIC LEDGER (70M)
             </div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#E6F1F8] sm:text-4xl">
-              ARMADA WAHANA ROV
-            </h2>
+            <RevealText className="mt-2">
+              <h2 className="font-display text-4xl font-bold tracking-tight text-[#EAF4F8] sm:text-5xl">
+                Armada{" "}
+                <span className="font-serif font-normal italic text-[#7CAFDF]">
+                  Wahana ROV
+                </span>
+              </h2>
+            </RevealText>
           </div>
 
-          <div className="inline-flex items-center gap-2 border border-[#94D2EB]/20 bg-[#071324] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8EA8BD]">
-            <Layers className="h-3.5 w-3.5 text-[#22D3EE]" />
-            <span>
-              {vehicles.length} UNITS //{" "}
-              {vehiclesSource === "supabase" ? "LIVE SUPABASE" : "LOCAL SPEC ARCHIVE"}
-            </span>
-          </div>
-        </motion.div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#7CAFDF]">
+            {vehicles.length} UNIT ·{" "}
+            {vehiclesSource === "supabase" ? "LIVE DATABASE" : "SPEC ARCHIVE"}
+          </span>
+        </div>
 
-        <div className="border border-[#94D2EB]/20 bg-[#071324]/60">
-          <div className="hidden grid-cols-12 border-b border-[#94D2EB]/15 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8EA8BD] md:grid">
-            <div className="col-span-2">CODE</div>
-            <div className="col-span-4">VEHICLE DESIGNATION</div>
-            <div className="col-span-2">YEAR</div>
-            <div className="col-span-2">DEPTH RATING</div>
-            <div className="col-span-2 text-right">STATUS</div>
-          </div>
-
-          {vehicles.map((vehicle) => {
+        <div className="divide-y divide-[#5ED3D5]/20 border-b border-[#5ED3D5]/20">
+          {vehicles.map((vehicle, idx) => {
             const isOpen = expandedVehicleId === vehicle.id;
             return (
-              <div
-                key={vehicle.id}
-                className="border-b border-[#94D2EB]/15 last:border-b-0"
-              >
+              <div key={vehicle.id} className="group">
                 <button
                   type="button"
+                  data-cursor="SPEC"
                   onClick={() =>
                     setExpandedVehicleId((prev) =>
                       prev === vehicle.id ? "" : vehicle.id
                     )
                   }
-                  className="grid w-full grid-cols-2 items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-[#0C1D33]/70 md:grid-cols-12"
+                  className="grid w-full grid-cols-12 items-center gap-3 px-2 py-7 text-left transition-colors duration-300 hover:bg-[#084E81]/40 sm:px-4"
                 >
-                  <div className="font-mono text-xs font-medium text-[#FF5A1F] md:col-span-2">
-                    {vehicle.code}
+                  <div className="col-span-2 font-mono text-xs text-[#FF5A1F] sm:col-span-1">
+                    {String(idx + 1).padStart(2, "0")}
                   </div>
-                  <div className="font-display text-lg font-semibold text-[#E6F1F8] md:col-span-4">
+                  <div className="col-span-7 font-display text-2xl font-bold tracking-tight text-[#EAF4F8] transition-transform duration-300 group-hover:translate-x-2.5 sm:col-span-5 sm:text-4xl">
                     {vehicle.name}
                   </div>
-                  <div className="font-mono text-xs text-[#8EA8BD] md:col-span-2">
-                    {vehicle.year}
+                  <div className="hidden font-mono text-xs text-[#6CA1B4] sm:col-span-2 sm:block">
+                    {vehicle.code} · {vehicle.year}
                   </div>
-                  <div className="font-mono text-xs text-[#22D3EE] md:col-span-2">
-                    {vehicle.depthRating}
+                  <div className="hidden font-mono text-xs text-[#5ED3D5] md:col-span-2 md:block">
+                    DEPTH {vehicle.depthRating}
                   </div>
-                  <div className="col-span-2 flex items-center justify-end gap-3">
+                  <div className="col-span-3 flex items-center justify-end gap-3 sm:col-span-2">
                     <span
-                      className={`border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] ${statusBadgeClasses(
+                      className={`rounded-full border px-3 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${statusPillStyle(
                         vehicle.status
                       )}`}
                     >
                       {vehicle.status}
                     </span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-[#8EA8BD] transition-transform ${
-                        isOpen ? "rotate-180 text-[#FF5A1F]" : ""
+                    <ArrowUpRight
+                      className={`h-4 w-4 text-[#7CAFDF] transition-transform duration-300 ${
+                        isOpen
+                          ? "rotate-90 text-[#FF5A1F]"
+                          : "group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5ED3D5]"
                       }`}
                     />
                   </div>
@@ -135,41 +125,35 @@ export function FleetAndCrewSection({
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="overflow-hidden border-t border-[#94D2EB]/10 bg-[#040B14]/70"
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden border-t border-[#5ED3D5]/12 bg-[#04182B]/75"
                     >
-                      <div className="grid gap-6 p-5 lg:grid-cols-12">
-                        <div className="lg:col-span-6">
-                          <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#22D3EE]">
-                            <Cpu className="h-3.5 w-3.5" />
-                            <span>ENGINEERING BRIEF</span>
-                          </div>
-                          <p className="text-sm leading-relaxed text-[#8EA8BD]">
-                            {vehicle.description}
-                          </p>
-                        </div>
-                        <div className="grid grid-cols-3 gap-4 border-t border-[#94D2EB]/15 pt-4 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                      <div className="grid gap-8 px-4 py-7 sm:px-8 lg:grid-cols-12">
+                        <p className="text-sm leading-relaxed text-[#EAF4F8]/85 lg:col-span-6">
+                          {vehicle.description}
+                        </p>
+                        <div className="grid grid-cols-3 gap-4 lg:col-span-6">
                           <div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA8BD]">
-                              WEIGHT
+                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
+                              MASS
                             </div>
-                            <div className="mt-1 font-mono text-sm text-[#E6F1F8]">
+                            <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.weight}
                             </div>
                           </div>
                           <div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
                               PROPULSION
                             </div>
-                            <div className="mt-1 font-mono text-sm text-[#E6F1F8]">
+                            <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.thrusters}
                             </div>
                           </div>
                           <div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA8BD]">
+                            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
                               DIMENSIONS
                             </div>
-                            <div className="mt-1 font-mono text-sm text-[#E6F1F8]">
+                            <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.dimensions}
                             </div>
                           </div>
@@ -182,78 +166,96 @@ export function FleetAndCrewSection({
             );
           })}
         </div>
+      </div>
 
-        {/* Part B: Division & Crew Roster */}
-        <div className="mt-20">
-          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#94D2EB]/15 pb-6 lg:flex-row lg:items-end">
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE]">
-                <Users className="h-4 w-4 text-[#FF5A1F]" />
-                <span>
-                  DIVISION ROSTER //{" "}
-                  {membersSource === "supabase" ? "LIVE SUPABASE" : "CORE SQUAD"}
+      {/* Scroll-Driven Kinetic Marquee Separator */}
+      <div className="my-20">
+        <MarqueeBand />
+      </div>
+
+      {/* Part B: 2-Column Editorial Roster Ledger (Zero Generic Boxes!) */}
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#5ED3D5]/20 pb-6 lg:flex-row lg:items-end">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+              CREW DIRECTORY ·{" "}
+              {membersSource === "supabase" ? "LIVE DATABASE" : "SQUAD ITENAS"}
+            </div>
+            <RevealText className="mt-2">
+              <h3 className="font-display text-3xl font-bold tracking-tight text-[#EAF4F8] sm:text-4xl">
+                Divisi &amp;{" "}
+                <span className="font-serif font-normal italic text-[#5ED3D5]">
+                  Tim Pengembang
                 </span>
-              </div>
-              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#E6F1F8] sm:text-3xl">
-                TIM &amp; DIVISI RISET ITENAS
               </h3>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {divisions.map((div) => {
-                const active = div === selectedDivision;
-                return (
-                  <button
-                    key={div}
-                    type="button"
-                    onClick={() => setSelectedDivision(div)}
-                    className={`border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
-                      active
-                        ? "border-[#FF5A1F] bg-[#FF5A1F]/15 text-[#FF5A1F]"
-                        : "border-[#94D2EB]/20 bg-[#071324] text-[#8EA8BD] hover:border-[#22D3EE]/50 hover:text-[#E6F1F8]"
-                    }`}
-                  >
-                    {div}
-                  </button>
-                );
-              })}
-            </div>
+            </RevealText>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredMembers.map((member, index) => (
-              <motion.article
-                key={member.id}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.25) }}
-                className="group flex flex-col justify-between border border-[#94D2EB]/15 bg-[#071324]/80 p-5 transition-colors hover:border-[#22D3EE]/45"
-              >
+          <div className="flex flex-wrap gap-1.5 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/75 p-1.5">
+            {divisions.map((div) => {
+              const active = div === selectedDivision;
+              return (
+                <button
+                  key={div}
+                  type="button"
+                  onClick={() => setSelectedDivision(div)}
+                  className={`relative rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+                    active
+                      ? "text-[#030C16] font-semibold"
+                      : "text-[#9BC2D6] hover:text-[#EAF4F8]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="crewDivisionPill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-[#5ED3D5]"
+                    />
+                  )}
+                  <span className="relative z-10">{div}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid gap-x-10 md:grid-cols-2">
+          {filteredMembers.map((member, index) => (
+            <motion.div
+              key={member.id}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.2) }}
+              className="group flex items-baseline justify-between gap-4 border-b border-[#5ED3D5]/18 py-5 transition-colors hover:border-[#5ED3D5]/55"
+            >
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-xs text-[#FF5A1F]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <div>
-                  <div className="mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#FF5A1F]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-[#22D3EE]">{member.division}</span>
-                  </div>
-                  <h4 className="font-display text-lg font-semibold text-[#E6F1F8] transition-colors group-hover:text-[#22D3EE]">
+                  <h4 className="font-display text-lg font-bold text-[#EAF4F8] transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-[#5ED3D5]">
                     {member.name}
                   </h4>
-                  <p className="mt-1 text-sm text-[#8EA8BD]">{member.role}</p>
+                  <p className="mt-0.5 text-xs text-[#9BC2D6] sm:text-sm">
+                    {member.role}
+                  </p>
                 </div>
+              </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[#94D2EB]/15 pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8EA8BD]">
-                  <span>{member.major}</span>
-                  <span className="text-[#E6F1F8]">ANGK. {member.batch}</span>
+              <div className="shrink-0 text-right">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5ED3D5]">
+                  {member.division}
                 </div>
-              </motion.article>
-            ))}
-          </div>
+                <div className="mt-0.5 font-mono text-[10px] text-[#6CA1B4]">
+                  {member.major} · {member.batch}
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-

@@ -4,94 +4,103 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, ShieldCheck, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 const NAV_ITEMS = [
-  { code: "01", label: "Mission", href: "#mission" },
-  { code: "02", label: "3D ROV", href: "#rov-viewer" },
-  { code: "03", label: "Index", href: "#fleet-index" },
-  { code: "04", label: "Gallery", href: "#gallery" },
+  { depth: "00M", label: "Surface", href: "#mission" },
+  { depth: "15M", label: "Filosofi", href: "#philosophy" },
+  { depth: "50M", label: "3D ROV", href: "#rov-viewer" },
+  { depth: "70M", label: "Armada", href: "#fleet-index" },
+  { depth: "90M", label: "Arsip", href: "#gallery" },
 ];
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-[#94D2EB]/15 bg-[#040B14]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand + Coordinates */}
-        <div className="flex items-center gap-4">
-          <Link
-            href="#mission"
-            className="group flex items-center gap-2.5 font-display text-sm font-bold tracking-[0.18em] text-[#E6F1F8]"
-          >
-            <span className="inline-block h-2.5 w-2.5 bg-[#FF5A1F] transition-transform duration-300 group-hover:scale-125" />
-            <span>SAGARA // ITENAS</span>
-          </Link>
-          <span className="hidden border-l border-[#94D2EB]/20 pl-4 font-mono text-[11px] tracking-[0.18em] text-[#8EA8BD] lg:inline-block">
-            6.8975° S, 107.6358° E — BDG
-          </span>
-        </div>
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4 sm:top-5">
+      <div className="pointer-events-auto flex w-full max-w-4xl items-center justify-between rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/75 px-4 py-2 shadow-[0_12px_40px_rgba(3,12,22,0.55)] backdrop-blur-xl sm:px-5">
+        <Link
+          href="#mission"
+          data-cursor="HOME"
+          className="flex items-center gap-2.5 pr-2"
+        >
+          <SagaraLogo variant="white" className="h-7 w-auto" />
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-xs font-bold tracking-[0.2em] text-[#EAF4F8]">
+              SAGARA
+            </span>
+            <span className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+              ITENAS ROV
+            </span>
+          </div>
+        </Link>
 
-        {/* Desktop Indexed Navigation */}
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <a
-              key={item.code}
+              key={item.href}
               href={item.href}
-              className="group flex items-center gap-1.5 font-mono text-xs tracking-[0.14em] text-[#8EA8BD] transition-colors hover:text-[#E6F1F8]"
+              data-cursor={item.depth}
+              className="group flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9BC2D6] transition-colors hover:bg-[#084E81]/55 hover:text-[#EAF4F8]"
             >
-              <span className="text-[#FF5A1F] transition-transform group-hover:-translate-y-0.5">
-                {item.code}
+              <span className="text-[#5ED3D5]/75 group-hover:text-[#FF5A1F]">
+                {item.depth}
               </span>
-              <span className="uppercase">{item.label}</span>
+              <span>{item.label}</span>
             </a>
           ))}
-
-          <Link
-            href="/admin"
-            className="ml-2 inline-flex items-center gap-1.5 border border-[#94D2EB]/25 bg-[#071324] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#22D3EE] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Admin</span>
-          </Link>
         </nav>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-9 w-9 items-center justify-center border border-[#94D2EB]/20 bg-[#071324] text-[#E6F1F8] md:hidden"
-          aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-        >
-          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <MagneticButton strength={0.2}>
+            <Link
+              href="/admin"
+              data-cursor="ADMIN"
+              className="hidden items-center gap-1.5 rounded-full border border-[#5ED3D5]/30 bg-[#084E81]/50 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5ED3D5] transition-colors hover:border-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-[#030C16] md:inline-flex"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Admin</span>
+            </Link>
+          </MagneticButton>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#5ED3D5]/25 bg-[#084E81]/40 text-[#EAF4F8] md:hidden"
+            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden border-t border-[#94D2EB]/15 bg-[#040B14]/95 md:hidden"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.22 }}
+            className="pointer-events-auto absolute inset-x-4 top-16 rounded-3xl border border-[#5ED3D5]/20 bg-[#030C16]/95 p-4 shadow-2xl backdrop-blur-xl md:hidden"
           >
-            <div className="flex flex-col gap-1 px-4 py-4">
+            <div className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <a
-                  key={item.code}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between border border-transparent px-3 py-2.5 font-mono text-xs uppercase tracking-[0.18em] text-[#E6F1F8] hover:border-[#94D2EB]/15 hover:bg-[#071324]"
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] transition-colors hover:bg-[#084E81]/40"
                 >
                   <span>{item.label}</span>
-                  <span className="text-[#FF5A1F]">{item.code}</span>
+                  <span className="text-[#5ED3D5]">{item.depth}</span>
                 </a>
               ))}
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="mt-2 flex items-center justify-between border border-[#94D2EB]/25 bg-[#071324] px-3 py-2.5 font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]"
+                className="mt-2 flex items-center justify-between rounded-2xl bg-[#FF5A1F] px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16]"
               >
                 <span>Mission Control</span>
                 <ShieldCheck className="h-4 w-4" />
@@ -103,4 +112,3 @@ export function Navbar() {
     </header>
   );
 }
-

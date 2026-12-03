@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" fill="none">
+  <defs>
+    <linearGradient id="seabedWater" x1="800" y1="0" x2="800" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#020A14"/>
+      <stop offset="48%" stop-color="#041F38"/>
+      <stop offset="82%" stop-color="#084E81"/>
+      <stop offset="100%" stop-color="#0F354D"/>
+    </linearGradient>
+    <linearGradient id="sandSlope" x1="800" y1="420" x2="800" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E5D75"/>
+      <stop offset="45%" stop-color="#2B6E7D"/>
+      <stop offset="100%" stop-color="#092030"/>
+    </linearGradient>
+    <linearGradient id="causticWeb" x1="800" y1="360" x2="800" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5ED3D5" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#329290" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="720" fill="url(#seabedWater)"/>
+
+  <!-- Distant Underwater Rock Ridges -->
+  <path d="M0 430 L160 365 L310 410 L480 350 L640 420 L820 390 L1020 355 L1210 415 L1410 345 L1600 400 L1600 720 L0 720 Z" fill="#031322" fill-opacity="0.9"/>
+
+  <!-- Rippled Sandy Ocean Floor -->
+  <path d="M0 490 Q240 450 520 485 T1040 472 T1600 495 L1600 720 L0 720 Z" fill="url(#sandSlope)"/>
+
+  <!-- Sand Ripples & Turquoise Caustic Light Patterns -->
+  <g stroke="url(#causticWeb)" stroke-width="2.5" fill="none">
+    <path d="M60 545 Q220 515 390 548 T740 538 T1120 552 T1540 532"/>
+    <path d="M0 595 Q200 562 420 598 T840 584 T1280 600 T1600 585"/>
+    <path d="M120 645 Q340 615 580 648 T1040 635 T1480 652"/>
+    <path d="M320 518 Q410 500 500 522 T680 514" stroke-opacity="0.6"/>
+    <path d="M880 512 Q990 494 1100 518 T1320 510" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Foreground Dark Seabed Rocks & Reef Silhouettes -->
+  <path d="M0 560 L95 515 L210 545 L295 620 L0 670 Z" fill="#020B15"/>
+  <path d="M1260 620 L1385 520 L1510 540 L1600 490 L1600 720 L1180 720 Z" fill="#020B15"/>
+
+  <!-- Subtle Kelp / Reef Stems -->
+  <g stroke="#329290" stroke-width="4" stroke-linecap="round" stroke-opacity="0.45">
+    <path d="M140 535 Q125 470 152 415"/>
+    <path d="M165 540 Q180 485 162 440"/>
+    <path d="M1440 530 Q1425 465 1452 410"/>
+    <path d="M1468 532 Q1488 475 1472 425"/>
+  </g>
+</svg>

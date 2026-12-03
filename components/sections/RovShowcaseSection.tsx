@@ -1,47 +1,73 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RovViewer } from "@/components/rov/RovViewer";
+import { RevealText } from "@/components/ui/RevealText";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function RovShowcaseSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const chamberRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (!chamberRef.current) return;
+      gsap.fromTo(
+        chamberRef.current,
+        { scale: 0.96, y: 28, opacity: 0.65 },
+        {
+          scale: 1,
+          y: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 85%",
+            end: "top 30%",
+            scrub: 0.8,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="rov-viewer"
-      className="relative border-b border-[#94D2EB]/15 bg-[#050E1B] py-20 sm:py-24"
+      className="relative py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-10 flex flex-col justify-between gap-4 border-b border-[#94D2EB]/15 pb-6 md:flex-row md:items-end"
-        >
+      <div className="mx-auto max-w-7xl px-5 pb-10 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#FF5A1F]">
-              02 // INTERACTIVE 3D VEHICLE INSPECTION
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+              03 · MESOPELAGIC CHAMBER (50M)
             </div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#E6F1F8] sm:text-4xl">
-              SAGARA MK-II DIGITAL TWIN
-            </h2>
+            <RevealText className="mt-2">
+              <h2 className="font-display text-4xl font-bold tracking-tight text-[#EAF4F8] sm:text-5xl lg:text-6xl">
+                SAGARA{" "}
+                <span className="font-serif font-normal italic text-[#5ED3D5]">
+                  Digital Twin
+                </span>
+              </h2>
+            </RevealText>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#8EA8BD]">
-            Eksplorasi model 3D prosedural secara interaktif. Putar kamera dengan
-            OrbitControls, aktifkan boost baling-baling thruster, dan sorot tiap
-            subsistem utama wahana.
-          </p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <RovViewer />
-        </motion.div>
+          <p className="max-w-md text-sm leading-relaxed text-[#9BC2D6]">
+            Inspeksi penuh model 3D ROV twin-pontoon Sagara Itenas — pilih
+            subsistem di panel kiri atau klik pin langsung pada model.
+          </p>
+        </div>
+      </div>
+
+      <div ref={chamberRef} style={{ willChange: "transform, opacity" }}>
+        <RovViewer />
       </div>
     </section>
   );
 }
-

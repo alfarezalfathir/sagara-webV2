@@ -13,7 +13,6 @@ interface BubbleSeed {
   phase: number;
 }
 
-// Deterministic PRNG so React 19 render/useMemo purity checks remain 100% pure
 function createSeededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -22,7 +21,7 @@ function createSeededRandom(seed: number): () => number {
   };
 }
 
-export function RovBubbles({ count = 110 }: { count?: number }) {
+export function RovBubbles({ count = 120 }: { count?: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummyRef = useRef<THREE.Object3D | null>(null);
 
@@ -31,11 +30,11 @@ export function RovBubbles({ count = 110 }: { count?: number }) {
     const list: BubbleSeed[] = [];
     for (let i = 0; i < count; i += 1) {
       list.push({
-        x: (rand() - 0.5) * 9.5,
-        y: (rand() - 0.5) * 5.2,
-        z: (rand() - 0.5) * 9.5,
-        speed: 0.25 + rand() * 0.55,
-        radius: 0.015 + rand() * 0.032,
+        x: (rand() - 0.5) * 10,
+        y: (rand() - 0.5) * 5.6,
+        z: (rand() - 0.5) * 10,
+        speed: 0.22 + rand() * 0.48,
+        radius: 0.012 + rand() * 0.026,
         phase: rand() * Math.PI * 2,
       });
     }
@@ -54,10 +53,10 @@ export function RovBubbles({ count = 110 }: { count?: number }) {
     const t = clock.getElapsedTime();
     for (let i = 0; i < seeds.length; i += 1) {
       const b = seeds[i];
-      const span = 5.2;
-      const yOffset = ((b.y + 2.6 + t * b.speed) % span) - 2.6;
-      const swayX = Math.sin(t * 0.8 + b.phase) * 0.08;
-      const swayZ = Math.cos(t * 0.7 + b.phase) * 0.08;
+      const span = 5.6;
+      const yOffset = ((b.y + 2.8 + t * b.speed) % span) - 2.8;
+      const swayX = Math.sin(t * 0.75 + b.phase) * 0.09;
+      const swayZ = Math.cos(t * 0.65 + b.phase) * 0.09;
 
       dummy.position.set(b.x + swayX, yOffset, b.z + swayZ);
       dummy.scale.setScalar(b.radius);
@@ -71,15 +70,14 @@ export function RovBubbles({ count = 110 }: { count?: number }) {
     <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
       <sphereGeometry args={[1, 10, 10]} />
       <meshStandardMaterial
-        color="#67E8F9"
-        emissive="#22D3EE"
-        emissiveIntensity={0.45}
+        color="#5ED3D5"
+        emissive="#329290"
+        emissiveIntensity={0.5}
         transparent
-        opacity={0.42}
+        opacity={0.38}
         roughness={0.1}
         metalness={0.1}
       />
     </instancedMesh>
   );
 }
-

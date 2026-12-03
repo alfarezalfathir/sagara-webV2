@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="rovWater" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#329290"/>
+      <stop offset="45%" stop-color="#084E81"/>
+      <stop offset="100%" stop-color="#030C16"/>
+    </linearGradient>
+    <linearGradient id="beamCone" x1="940" y1="430" x2="1540" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5ED3D5" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#5ED3D5" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#rovWater)"/>
+  <!-- Volumetric Light Rays -->
+  <polygon points="240,0 440,0 320,900 80,900" fill="#5ED3D5" fill-opacity="0.14"/>
+  <polygon points="620,0 860,0 740,900 460,900" fill="#7CAFDF" fill-opacity="0.12"/>
+
+  <!-- ROV LED Illumination Beam -->
+  <polygon points="945,420 1560,290 1560,670 945,465" fill="url(#beamCone)"/>
+
+  <!-- Twin-Pontoon Sagara ROV Silhouette & Hardware Colors -->
+  <!-- Lower Orange Ballast Skid -->
+  <rect x="610" y="530" width="290" height="44" rx="10" fill="#FF5A1F"/>
+  <circle cx="670" cy="552" r="9" fill="#030C16"/>
+  <circle cx="755" cy="552" r="9" fill="#030C16"/>
+  <circle cx="840" cy="552" r="9" fill="#030C16"/>
+
+  <!-- Carbon Side Frame -->
+  <rect x="575" y="340" width="350" height="225" rx="22" stroke="#0F1722" stroke-width="24" fill="none"/>
+  <line x1="750" y1="340" x2="750" y2="565" stroke="#0F1722" stroke-width="20"/>
+
+  <!-- Central Acrylic Pressure Cylinder + Front Dome -->
+  <rect x="625" y="375" width="265" height="92" rx="14" fill="#BAE6FD" fill-opacity="0.38" stroke="#5ED3D5" stroke-width="3"/>
+  <circle cx="910" cy="421" r="46" fill="#5ED3D5" fill-opacity="0.32" stroke="#FF5A1F" stroke-width="6"/>
+  <circle cx="918" cy="421" r="16" fill="#5ED3D5"/>
+
+  <!-- Twin Orange Buoyancy Pontoon -->
+  <rect x="595" y="315" width="320" height="70" rx="20" fill="#FF5A1F"/>
+
+  <!-- Shrouded Thruster -->
+  <circle cx="690" cy="475" r="34" fill="#0F1722" stroke="#5ED3D5" stroke-width="4"/>
+  <circle cx="690" cy="475" r="18" fill="#329290"/>
+
+  <!-- Extended Forward Orange Manipulator Arm -->
+  <rect x="860" y="510" width="185" height="24" rx="6" fill="#FF5A1F"/>
+  <polygon points="1045,512 1110,498 1105,514 1045,522" fill="#FF723D"/>
+  <polygon points="1045,532 1110,546 1105,530 1045,522" fill="#FF723D"/>
+
+  <!-- Rising Bubbles -->
+  <g fill="#5ED3D5" fill-opacity="0.4" stroke="#EAF4F8" stroke-opacity="0.5">
+    <circle cx="650" cy="270" r="8"/><circle cx="680" cy="220" r="5"/><circle cx="620" cy="180" r="11"/>
+    <circle cx="1180" cy="460" r="7"/><circle cx="1230" cy="400" r="5"/><circle cx="1290" cy="510" r="9"/>
+  </g>
+</svg>
+

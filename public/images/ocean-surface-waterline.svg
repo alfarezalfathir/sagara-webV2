@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="surfaceCeiling" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CAFDF"/>
+      <stop offset="18%" stop-color="#5ED3D5"/>
+      <stop offset="44%" stop-color="#329290"/>
+      <stop offset="76%" stop-color="#084E81"/>
+      <stop offset="100%" stop-color="#030C16"/>
+    </linearGradient>
+    <radialGradient id="sunBurst" cx="50%" cy="6%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="28%" stop-color="#5ED3D5" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#084E81" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#030C16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="godRayL" x1="560" y1="40" x2="210" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF4F8" stop-opacity="0.48"/>
+      <stop offset="45%" stop-color="#5ED3D5" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#030C16" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="godRayC" x1="800" y1="20" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#5ED3D5" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#030C16" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="godRayR" x1="1040" y1="40" x2="1390" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF4F8" stop-opacity="0.44"/>
+      <stop offset="45%" stop-color="#7CAFDF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#030C16" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rich Ocean Water Column -->
+  <rect width="1600" height="900" fill="url(#surfaceCeiling)"/>
+  <rect width="1600" height="700" fill="url(#sunBurst)"/>
+
+  <!-- Rippled Underside of Ocean Surface Overhead -->
+  <g opacity="0.55">
+    <path d="M0 95 Q180 42 360 88 T720 76 T1080 92 T1440 70 L1600 84 L1600 0 L0 0 Z" fill="#9AC5EE" fill-opacity="0.45"/>
+    <path d="M0 140 Q240 105 480 146 T960 132 T1440 150 L1600 138" stroke="#EAF4F8" stroke-width="3" stroke-opacity="0.5"/>
+    <path d="M80 190 Q320 155 560 198 T1040 182 T1520 200" stroke="#5ED3D5" stroke-width="2.5" stroke-opacity="0.45"/>
+    <ellipse cx="420" cy="110" rx="160" ry="26" fill="#EAF4F8" fill-opacity="0.2"/>
+    <ellipse cx="810" cy="86" rx="220" ry="30" fill="#FFFFFF" fill-opacity="0.25"/>
+    <ellipse cx="1190" cy="116" rx="170" ry="24" fill="#EAF4F8" fill-opacity="0.18"/>
+  </g>
+
+  <!-- Piercing Volumetric Crepuscular God-Rays -->
+  <polygon points="480,70 620,70 310,900 40,900" fill="url(#godRayL)"/>
+  <polygon points="690,50 910,50 1020,900 580,900" fill="url(#godRayC)"/>
+  <polygon points="980,70 1120,70 1540,900 1240,900" fill="url(#godRayR)"/>
+  <polygon points="220,90 320,90 90,900 0,900" fill="url(#godRayL)" opacity="0.6"/>
+  <polygon points="1280,90 1380,90 1600,720 1600,900" fill="url(#godRayR)" opacity="0.6"/>
+
+  <!-- Waterline Horizon Shimmer -->
+  <path d="M0 320 Q280 296 560 324 T1120 312 T1600 326" stroke="#5ED3D5" stroke-width="2.5" stroke-opacity="0.5"/>
+
+  <!-- Rising Specular Micro-Bubbles -->
+  <g stroke="#EAF4F8" stroke-opacity="0.55" fill="#5ED3D5" fill-opacity="0.22">
+    <circle cx="240" cy="540" r="8"/><circle cx="268" cy="480" r="5"/><circle cx="230" cy="410" r="11"/>
+    <circle cx="540" cy="610" r="6"/><circle cx="565" cy="555" r="4"/><circle cx="1090" cy="520" r="9"/>
+    <circle cx="1125" cy="450" r="6"/><circle cx="1340" cy="620" r="7"/><circle cx="1368" cy="560" r="4"/>
+  </g>
+</svg>

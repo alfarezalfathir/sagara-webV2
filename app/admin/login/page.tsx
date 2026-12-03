@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Lock, ShieldAlert } from "lucide-react";
+import { SagaraLogo } from "@/components/brand/SagaraLogo";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -65,63 +66,66 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#040B14] px-4 py-12 text-[#E6F1F8]">
-      <div className="sonar-grid pointer-events-none absolute inset-0 opacity-50" />
-      <div className="sonar-radial pointer-events-none absolute inset-0" />
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#06223D] via-[#041222] to-[#030C16] px-4 py-12 text-[#EAF4F8]">
+      <div className="grain-overlay pointer-events-none absolute inset-0" />
 
-      <div className="relative w-full max-w-md border border-[#94D2EB]/20 bg-[#071324]/90 p-6 backdrop-blur-md sm:p-8">
-        <div className="mb-6 flex items-center justify-between border-b border-[#94D2EB]/15 pb-4">
+      <div className="relative w-full max-w-md rounded-3xl border border-[#5ED3D5]/20 bg-[#030C16]/85 p-7 shadow-[0_24px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-9">
+        <div className="mb-6 flex items-center justify-between border-b border-[#5ED3D5]/15 pb-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD] transition-colors hover:text-[#22D3EE]"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6] transition-colors hover:text-[#5ED3D5]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Portfolio</span>
           </Link>
           <span className="font-mono text-[10px] tracking-[0.2em] text-[#FF5A1F]">
-            AUTH // GATE
+            AUTH GATE
           </span>
         </div>
 
         <div className="mb-6">
-          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+          <SagaraLogo variant="white" showWordmark className="mb-5 h-10 w-auto" />
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#5ED3D5]">
             <Lock className="h-3.5 w-3.5 text-[#FF5A1F]" />
-            <span>SAGARA MISSION CONTROL</span>
+            <span>MISSION CONTROL</span>
           </div>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#E6F1F8]">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#EAF4F8]">
             Admin Console Login
           </h1>
-          <p className="mt-1.5 text-sm text-[#8EA8BD]">
-            Masuk menggunakan akun Supabase Auth terotorisasi untuk mengelola
-            konten Hero dan galeri foto.
+          <p className="mt-1.5 text-sm text-[#9BC2D6]">
+            Masuk menggunakan akun Supabase Auth untuk mengelola konten Hero dan
+            galeri foto Sagara Itenas.
           </p>
         </div>
 
         {!isSupabaseConfigured && (
-          <div className="mb-5 flex items-start gap-2.5 border border-[#FF5A1F]/40 bg-[#FF5A1F]/10 p-3.5 text-xs text-[#E6F1F8]">
+          <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#FF5A1F]/40 bg-[#FF5A1F]/10 p-3.5 text-xs text-[#EAF4F8]">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5A1F]" />
             <div>
               <div className="font-mono font-semibold uppercase tracking-[0.14em] text-[#FF5A1F]">
                 Supabase Env Belum Ditemukan
               </div>
-              <p className="mt-1 text-[#8EA8BD]">
-                Set <code className="text-[#E6F1F8]">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+              <p className="mt-1 text-[#9BC2D6]">
+                Set{" "}
+                <code className="text-[#EAF4F8]">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
                 dan{" "}
-                <code className="text-[#E6F1F8]">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-                untuk mengaktifkan autentikasi admin.
+                <code className="text-[#EAF4F8]">
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                </code>{" "}
+                di <code className="text-[#EAF4F8]">.env.local</code>.
               </p>
             </div>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mb-5 border border-red-400/40 bg-red-500/10 p-3 font-mono text-xs text-red-200">
+          <div className="mb-5 rounded-2xl border border-red-400/40 bg-red-500/10 p-3.5 font-mono text-xs text-red-200">
             {errorMsg}
           </div>
         )}
 
         {checkingSession ? (
-          <div className="py-8 text-center font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+          <div className="py-8 text-center font-mono text-xs uppercase tracking-[0.2em] text-[#5ED3D5]">
             MEMERIKSA SESI AUTENTIKASI...
           </div>
         ) : (
@@ -129,7 +133,7 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]"
+                className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]"
               >
                 Email Admin
               </label>
@@ -140,14 +144,14 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@sagara-itenas.id"
-                className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 text-sm text-[#E6F1F8] outline-none transition-colors focus:border-[#22D3EE]"
+                className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#061829]/80 px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none transition-colors focus:border-[#5ED3D5]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#8EA8BD]"
+                className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]"
               >
                 Password
               </label>
@@ -159,12 +163,12 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-[#94D2EB]/25 bg-[#040B14] px-3.5 py-2.5 pr-10 text-sm text-[#E6F1F8] outline-none transition-colors focus:border-[#22D3EE]"
+                  className="w-full rounded-xl border border-[#5ED3D5]/25 bg-[#061829]/80 px-3.5 py-2.5 pr-10 text-sm text-[#EAF4F8] outline-none transition-colors focus:border-[#5ED3D5]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8EA8BD] hover:text-[#E6F1F8]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9BC2D6] hover:text-[#EAF4F8]"
                   aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
                 >
                   {showPassword ? (
@@ -179,7 +183,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting || !isSupabaseConfigured}
-              className="mt-2 w-full bg-[#FF5A1F] px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#040B14] transition-colors hover:bg-[#FF7340] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 w-full rounded-full bg-[#FF5A1F] px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#030C16] transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "AUTHENTICATING..." : "SIGN IN TO MISSION CONTROL"}
             </button>
@@ -189,4 +193,3 @@ export default function AdminLoginPage() {
     </div>
   );
 }
-
