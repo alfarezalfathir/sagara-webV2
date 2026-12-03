@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --abyss: #040b14;
+  --deep-surface: #071324;
+  --elevated-panel: #0c1d33;
+  --rov-orange: #ff5a1f;
+  --cyan-sonar: #22d3ee;
+  --ice-text: #e6f1f8;
+  --muted-slate: #8ea8bd;
+  --hairline: rgba(148, 210, 235, 0.14);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--abyss);
+  --color-foreground: var(--ice-text);
+  --color-surface: var(--deep-surface);
+  --color-panel: var(--elevated-panel);
+  --color-accent: var(--rov-orange);
+  --color-sonar: var(--cyan-sonar);
+  --color-muted: var(--muted-slate);
+  --font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #040b14;
+  color: #e6f1f8;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #040b14;
+  color: #e6f1f8;
+  overflow-x: hidden;
+}
+
+/* Underwater telemetry grid backdrop */
+.sonar-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.sonar-radial {
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    rgba(34, 211, 238, 0.12) 0%,
+    rgba(7, 19, 36, 0.5) 55%,
+    #040b14 100%
+  );
+}
+
+.hairline-border {
+  border-color: rgba(148, 210, 235, 0.14);
+}
+
+/* Custom deep-sea scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #040b14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.25);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff5a1f;
 }

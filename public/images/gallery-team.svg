@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#040B14"/>
+      <stop offset="100%" stop-color="#0A1D35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg4)"/>
+  <g stroke="#22D3EE" stroke-opacity="0.16" stroke-width="1.5">
+    <circle cx="600" cy="400" r="280"/>
+    <circle cx="600" cy="400" r="190"/>
+  </g>
+  <g fill="#0C1D33" stroke="#22D3EE" stroke-width="3">
+    <circle cx="360" cy="360" r="52"/>
+    <circle cx="520" cy="330" r="58" stroke="#FF5A1F"/>
+    <circle cx="680" cy="330" r="58" stroke="#FF5A1F"/>
+    <circle cx="840" cy="360" r="52"/>
+  </g>
+  <path d="M290 520 C290 455 430 455 430 520" stroke="#22D3EE" stroke-width="4" fill="#071324"/>
+  <path d="M445 520 C445 445 595 445 595 520" stroke="#FF5A1F" stroke-width="4" fill="#071324"/>
+  <path d="M605 520 C605 445 755 445 755 520" stroke="#FF5A1F" stroke-width="4" fill="#071324"/>
+  <path d="M770 520 C770 455 910 455 910 520" stroke="#22D3EE" stroke-width="4" fill="#071324"/>
+  <text x="72" y="96" fill="#22D3EE" font-family="monospace" font-size="20" letter-spacing="4">LOG // 04 — RESEARCH SQUAD ITENAS BANDUNG</text>
+  <text x="72" y="728" fill="#E6F1F8" font-family="sans-serif" font-size="30" font-weight="600">TIM ROBOTIKA BAWAH AIR SAGARA ITENAS</text>
+</svg>
+

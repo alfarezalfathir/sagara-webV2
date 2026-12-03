@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07223B"/>
+      <stop offset="100%" stop-color="#040B14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg2)"/>
+  <g stroke="#22D3EE" stroke-opacity="0.2" stroke-width="1.5">
+    <path d="M0 160 Q300 120 600 160 T1200 160"/>
+    <path d="M0 240 Q300 200 600 240 T1200 240"/>
+  </g>
+  <g fill="#22D3EE" fill-opacity="0.35">
+    <circle cx="290" cy="460" r="9"/><circle cx="320" cy="410" r="6"/><circle cx="305" cy="360" r="12"/>
+    <circle cx="880" cy="430" r="10"/><circle cx="910" cy="370" r="7"/><circle cx="860" cy="310" r="5"/>
+  </g>
+  <rect x="460" y="330" width="280" height="62" rx="12" fill="#FF5A1F"/>
+  <rect x="476" y="392" width="248" height="90" rx="8" fill="#0C1D33" stroke="#22D3EE" stroke-width="3"/>
+  <path d="M724 440 C860 440 940 520 1120 560" stroke="#FF5A1F" stroke-width="4" stroke-dasharray="10 6"/>
+  <text x="72" y="96" fill="#22D3EE" font-family="monospace" font-size="20" letter-spacing="4">LOG // 02 — HYDRODYNAMIC POOL TEST</text>
+  <text x="72" y="728" fill="#E6F1F8" font-family="sans-serif" font-size="30" font-weight="600">6-DOF VECTORED THRUSTER CALIBRATION</text>
+</svg>
