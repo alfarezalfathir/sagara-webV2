@@ -12,21 +12,30 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Cpu,
   ExternalLink,
   ImagePlus,
   LayoutTemplate,
   LogOut,
+  Pencil,
   Save,
   Trash2,
   Upload,
+  Users,
+  X,
 } from "lucide-react";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { TeamAdminTab } from "@/components/admin/TeamAdminTab";
+import { VehiclesAdminTab } from "@/components/admin/VehiclesAdminTab";
 import { DEFAULT_HERO_CONTENT } from "@/lib/fallback-data";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import {
   deleteGalleryPost,
   fetchGalleryPosts,
   fetchHeroContent,
+  fetchTeamMembers,
+  fetchVehicles,
+  updateGalleryPost,
   updateHeroContent,
   uploadGalleryPost,
 } from "@/lib/supabase/data";
@@ -34,9 +43,11 @@ import type {
   GalleryPost,
   HeroContent,
   SiteContentSchemaMode,
+  TeamMember,
+  Vehicle,
 } from "@/lib/types";
 
-type AdminTab = "hero" | "gallery";
+type AdminTab = "hero" | "vehicles" | "team" | "gallery";
 
 const CATEGORY_PRESETS = ["Competition", "Pool Test", "Fabrication", "Team"];
 
@@ -59,6 +70,16 @@ export default function AdminDashboardPage() {
   }>({ schemaMode: "empty" });
   const [savingHero, setSavingHero] = useState(false);
 
+  // Vehicles & Team state
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [vehiclesSource, setVehiclesSource] = useState<"supabase" | "fallback">(
+    "fallback"
+  );
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [membersSource, setMembersSource] = useState<"supabase" | "fallback">(
+    "fallback"
+  );
+
   // Gallery state
   const [galleryPosts, setGalleryPosts] = useState<GalleryPost[]>([]);
   const [gallerySource, setGallerySource] = useState<"supabase" | "fallback">(
@@ -72,6 +93,11 @@ export default function AdminDashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [editingGalleryId, setEditingGalleryId] = useState<string | null>(null);
+  const [editGalleryTitle, setEditGalleryTitle] = useState("");
+  const [editGalleryCategory, setEditGalleryCategory] = useState("");
+  const [editGalleryCaption, setEditGalleryCaption] = useState("");
+  const [savingGalleryEdit, setSavingGalleryEdit] = useState(false);
 
   // Toast feedback
   const [toast, setToast] = useState<{
@@ -96,8 +122,10 @@ export default function AdminDashboardPage() {
     let active = true;
 
     async function loadAdminData() {
-      const [heroRes, galleryRes] = await Promise.all([
+      const [heroRes, vehiclesRes, membersRes, galleryRes] = await Promise.all([
         fetchHeroContent(),
+        fetchVehicles(),
+        fetchTeamMembers(),
         fetchGalleryPosts(),
       ]);
       if (!active) return;
@@ -108,6 +136,10 @@ export default function AdminDashboardPage() {
         rowId: heroRes.rowId,
         columnNames: heroRes.columnNames,
       });
+      setVehicles(vehiclesRes.vehicles);
+      setVehiclesSource(vehiclesRes.source);
+      setMembers(membersRes.members);
+      setMembersSource(membersRes.source);
       setGalleryPosts(galleryRes.posts);
       setGallerySource(galleryRes.source);
     }
@@ -262,6 +294,52 @@ export default function AdminDashboardPage() {
     showToast("success", "Foto galeri dan objek storage berhasil dihapus.");
   };
 
+  const refreshVehicles = async () => {
+    const res = await fetchVehicles();
+    setVehicles(res.vehicles);
+    setVehiclesSource(res.source);
+  };
+
+  const refreshMembers = async () => {
+    const res = await fetchTeamMembers();
+    setMembers(res.members);
+    setMembersSource(res.source);
+  };
+
+  const handleStartEditGallery = (post: GalleryPost) => {
+    setEditingGalleryId(post.id);
+    setEditGalleryTitle(post.title);
+    setEditGalleryCategory(post.category);
+    setEditGalleryCaption(post.caption);
+    setConfirmDeleteId(null);
+  };
+
+  const handleSaveGalleryEdit = async (id: string) => {
+    if (!editGalleryTitle.trim()) {
+      showToast("error", "Judul dokumentasi wajib diisi.");
+      return;
+    }
+
+    setSavingGalleryEdit(true);
+    const res = await updateGalleryPost(id, {
+      title: editGalleryTitle,
+      category: editGalleryCategory,
+      caption: editGalleryCaption,
+    });
+    setSavingGalleryEdit(false);
+
+    if (!res.ok) {
+      showToast("error", res.error ?? "Gagal memperbarui metadata galeri.");
+      return;
+    }
+
+    setEditingGalleryId(null);
+    const refreshed = await fetchGalleryPosts();
+    setGalleryPosts(refreshed.posts);
+    setGallerySource(refreshed.source);
+    showToast("success", "Metadata galeri berhasil diperbarui.");
+  };
+
   if (authStatus !== "authenticated") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#030C16] font-mono text-xs uppercase tracking-[0.22em] text-[#5ED3D5]">
@@ -274,7 +352,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-[#030C16] text-[#EAF4F8]">
       {/* Header */}
       <header className="border-b border-[#5ED3D5]/15 bg-[#061829]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 sm:py-0 lg:px-8">
           <div className="flex items-center gap-3">
             <SagaraLogo variant="white" className="h-7 w-auto" />
             <span className="font-display text-sm font-bold tracking-[0.16em]">
@@ -321,7 +399,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Tab Bar */}
-        <div className="mb-8 inline-flex flex-wrap gap-2 rounded-full border border-[#5ED3D5]/20 bg-[#061829] p-1.5">
+        <div className="mb-8 inline-flex flex-wrap gap-2 rounded-3xl border border-[#5ED3D5]/20 bg-[#061829] p-1.5 sm:rounded-full">
           <button
             type="button"
             onClick={() => setActiveTab("hero")}
@@ -332,7 +410,31 @@ export default function AdminDashboardPage() {
             }`}
           >
             <LayoutTemplate className="h-4 w-4" />
-            <span>Hero Content Editor</span>
+            <span>Hero Content</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("vehicles")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
+              activeTab === "vehicles"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
+            }`}
+          >
+            <Cpu className="h-4 w-4" />
+            <span>Armada ROV ({vehicles.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("team")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
+              activeTab === "team"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            <span>Anggota Tim ({members.length})</span>
           </button>
           <button
             type="button"
@@ -344,9 +446,27 @@ export default function AdminDashboardPage() {
             }`}
           >
             <ImagePlus className="h-4 w-4" />
-            <span>Gallery Manager ({galleryPosts.length})</span>
+            <span>Gallery ({galleryPosts.length})</span>
           </button>
         </div>
+
+        {activeTab === "vehicles" && (
+          <VehiclesAdminTab
+            vehicles={vehicles}
+            source={vehiclesSource}
+            onRefresh={refreshVehicles}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === "team" && (
+          <TeamAdminTab
+            members={members}
+            source={membersSource}
+            onRefresh={refreshMembers}
+            onToast={showToast}
+          />
+        )}
 
         {/* Hero Editor Tab */}
         {activeTab === "hero" && (
@@ -535,6 +655,7 @@ export default function AdminDashboardPage() {
                     alt="Preview upload"
                     fill
                     unoptimized
+                    sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover"
                   />
                 </div>
@@ -623,6 +744,7 @@ export default function AdminDashboardPage() {
                 {galleryPosts.map((post) => {
                   const isConfirming = confirmDeleteId === post.id;
                   const isDeleting = deletingId === post.id;
+                  const isEditing = editingGalleryId === post.id;
                   const isFallback = gallerySource === "fallback";
 
                   return (
@@ -637,20 +759,54 @@ export default function AdminDashboardPage() {
                             alt={post.title}
                             fill
                             unoptimized
+                            sizes="(max-width: 640px) 100vw, 35vw"
                             className="object-cover"
                           />
                           <span className="absolute left-3 top-3 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/85 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#5ED3D5]">
                             {post.category}
                           </span>
                         </div>
-                        <div className="p-4">
-                          <h3 className="font-display text-base font-bold text-[#EAF4F8]">
-                            {post.title}
-                          </h3>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#9BC2D6]">
-                            {post.caption}
-                          </p>
-                        </div>
+
+                        {isEditing ? (
+                          <div className="space-y-2.5 p-4">
+                            <input
+                              type="text"
+                              value={editGalleryTitle}
+                              onChange={(e) =>
+                                setEditGalleryTitle(e.target.value)
+                              }
+                              placeholder="Judul foto"
+                              className="w-full rounded-lg border border-[#5ED3D5]/25 bg-[#030C16] px-3 py-1.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
+                            />
+                            <input
+                              type="text"
+                              value={editGalleryCategory}
+                              onChange={(e) =>
+                                setEditGalleryCategory(e.target.value)
+                              }
+                              placeholder="Kategori"
+                              className="w-full rounded-lg border border-[#5ED3D5]/25 bg-[#030C16] px-3 py-1.5 font-mono text-xs text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
+                            />
+                            <textarea
+                              rows={2}
+                              value={editGalleryCaption}
+                              onChange={(e) =>
+                                setEditGalleryCaption(e.target.value)
+                              }
+                              placeholder="Caption"
+                              className="w-full rounded-lg border border-[#5ED3D5]/25 bg-[#030C16] px-3 py-1.5 text-xs text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
+                            />
+                          </div>
+                        ) : (
+                          <div className="p-4">
+                            <h3 className="font-display text-base font-bold text-[#EAF4F8]">
+                              {post.title}
+                            </h3>
+                            <p className="mt-1 line-clamp-2 text-xs text-[#9BC2D6]">
+                              {post.caption}
+                            </p>
+                          </div>
+                        )}
                       </div>
 
                       <div className="border-t border-[#5ED3D5]/15 px-4 py-3">
@@ -659,6 +815,28 @@ export default function AdminDashboardPage() {
                             Sample fallback item (upload foto pertama untuk
                             mengelola database)
                           </span>
+                        ) : isEditing ? (
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditingGalleryId(null)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#5ED3D5]/25 px-3 py-1 font-mono text-[10px] uppercase text-[#9BC2D6]"
+                            >
+                              <X className="h-3 w-3" />
+                              <span>Batal</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingGalleryEdit}
+                              onClick={() => handleSaveGalleryEdit(post.id)}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#5ED3D5] px-3.5 py-1 font-mono text-[10px] font-semibold uppercase text-[#030C16] disabled:opacity-50"
+                            >
+                              <Save className="h-3 w-3" />
+                              <span>
+                                {savingGalleryEdit ? "Menyimpan..." : "Simpan"}
+                              </span>
+                            </button>
+                          </div>
                         ) : isConfirming ? (
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-[10px] uppercase text-red-300">
@@ -683,14 +861,24 @@ export default function AdminDashboardPage() {
                             </div>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(post.id)}
-                            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-red-300 transition-colors hover:text-red-200"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Hapus Foto</span>
-                          </button>
+                          <div className="flex items-center gap-4">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditGallery(post)}
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5ED3D5] transition-colors hover:text-white"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(post.id)}
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-red-300 transition-colors hover:text-red-200"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Hapus Foto</span>
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>

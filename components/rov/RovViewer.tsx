@@ -80,7 +80,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
       className="grid overflow-hidden border-y border-[#5ED3D5]/25 bg-[#031120]/85 lg:grid-cols-12"
     >
       {/* Left Architectural Subsystem & Telemetry Rail (Unobstructed 3D Canvas!) */}
-      <div className="flex flex-col justify-between border-b border-[#5ED3D5]/20 p-6 sm:p-8 lg:col-span-4 lg:border-b-0 lg:border-r">
+      <div className="order-2 flex flex-col justify-between border-t border-[#5ED3D5]/20 p-5 sm:p-8 lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
         <div>
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
             <span>SUBSYSTEM INDEX</span>
@@ -133,7 +133,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
             {activeSpec.description}
           </p>
 
-          <div className="mt-5 grid grid-cols-3 gap-3 border-t border-[#5ED3D5]/15 pt-4">
+          <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#5ED3D5]/15 pt-4 sm:grid-cols-3">
             {activeSpec.specs.map((item) => (
               <div key={item.label}>
                 <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#6CA1B4]">
@@ -151,7 +151,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
       {/* Right Full-Height Unobstructed 3D Viewport */}
       <div
         data-cursor="DRAG 3D"
-        className="relative h-[460px] bg-[#030C16] sm:h-[560px] lg:col-span-8 lg:h-[640px]"
+        className="order-1 relative h-[360px] bg-[#030C16] sm:h-[520px] lg:order-2 lg:col-span-8 lg:h-[640px]"
       >
         {shouldMountScene ? (
           <RovScene
@@ -170,14 +170,14 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
         )}
 
         {/* Minimal Top-Right Controls */}
-        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
+        <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 sm:right-6 sm:top-6 sm:gap-2">
           <button
             type="button"
             onClick={() => setThrusterBoost((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
               thrusterBoost
-                ? "border-[#FF5A1F] bg-[#FF5A1F] font-semibold text-[#030C16]"
-                : "border-[#5ED3D5]/30 bg-[#030C16]/80 text-[#EAF4F8] hover:border-[#5ED3D5]"
+                ? "border border-[#FF5A1F] bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "liquid-glass-pill text-[#EAF4F8] hover:border-[#5ED3D5]"
             }`}
           >
             <Wind className="h-3.5 w-3.5" />
@@ -187,10 +187,10 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+            className={`liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
               autoRotate
-                ? "border-[#5ED3D5]/55 bg-[#084E81]/65 text-[#5ED3D5]"
-                : "border-[#5ED3D5]/30 bg-[#030C16]/80 text-[#9BC2D6]"
+                ? "border-[#5ED3D5]/55 text-[#5ED3D5]"
+                : "text-[#9BC2D6]"
             }`}
           >
             <Compass className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#5ED3D5]/30 bg-[#030C16]/80 text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+            className="liquid-glass-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
             title="Reset Kamera"
             aria-label="Reset Kamera 3D"
           >

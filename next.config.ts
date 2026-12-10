@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  allowedDevOrigins: ["*.trycloudflare.com", "192.168.*.*"],
   transpilePackages: ["three"],
   images: {
     remotePatterns: [

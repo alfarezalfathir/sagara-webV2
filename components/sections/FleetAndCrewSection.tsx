@@ -87,13 +87,20 @@ export function FleetAndCrewSection({
                       prev === vehicle.id ? "" : vehicle.id
                     )
                   }
-                  className="grid w-full grid-cols-12 items-center gap-3 px-2 py-7 text-left transition-colors duration-300 hover:bg-[#084E81]/40 sm:px-4"
+                  className="flex w-full items-center justify-between gap-3 px-2 py-5 text-left transition-colors duration-300 hover:bg-[#084E81]/40 sm:grid sm:grid-cols-12 sm:px-4 sm:py-7"
                 >
-                  <div className="col-span-2 font-mono text-xs text-[#FF5A1F] sm:col-span-1">
-                    {String(idx + 1).padStart(2, "0")}
-                  </div>
-                  <div className="col-span-7 font-display text-2xl font-bold tracking-tight text-[#EAF4F8] transition-transform duration-300 group-hover:translate-x-2.5 sm:col-span-5 sm:text-4xl">
-                    {vehicle.name}
+                  <div className="flex min-w-0 items-center gap-3 sm:contents">
+                    <div className="shrink-0 font-mono text-xs text-[#FF5A1F] sm:col-span-1">
+                      {String(idx + 1).padStart(2, "0")}
+                    </div>
+                    <div className="min-w-0 sm:col-span-5">
+                      <div className="truncate font-display text-xl font-bold tracking-tight text-[#EAF4F8] transition-transform duration-300 group-hover:translate-x-2.5 sm:text-4xl">
+                        {vehicle.name}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[#6CA1B4] sm:hidden">
+                        {vehicle.code} · {vehicle.year} · {vehicle.depthRating}
+                      </div>
+                    </div>
                   </div>
                   <div className="hidden font-mono text-xs text-[#6CA1B4] sm:col-span-2 sm:block">
                     {vehicle.code} · {vehicle.year}
@@ -101,7 +108,7 @@ export function FleetAndCrewSection({
                   <div className="hidden font-mono text-xs text-[#5ED3D5] md:col-span-2 md:block">
                     DEPTH {vehicle.depthRating}
                   </div>
-                  <div className="col-span-3 flex items-center justify-end gap-3 sm:col-span-2">
+                  <div className="flex shrink-0 items-center justify-end gap-2.5 sm:col-span-2 sm:gap-3">
                     <span
                       className={`rounded-full border px-3 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${statusPillStyle(
                         vehicle.status
@@ -128,11 +135,11 @@ export function FleetAndCrewSection({
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden border-t border-[#5ED3D5]/12 bg-[#04182B]/75"
                     >
-                      <div className="grid gap-8 px-4 py-7 sm:px-8 lg:grid-cols-12">
+                      <div className="grid gap-6 px-4 py-6 sm:px-8 sm:py-7 lg:grid-cols-12 lg:gap-8">
                         <p className="text-sm leading-relaxed text-[#EAF4F8]/85 lg:col-span-6">
                           {vehicle.description}
                         </p>
-                        <div className="grid grid-cols-3 gap-4 lg:col-span-6">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6">
                           <div>
                             <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
                               MASS
@@ -191,7 +198,7 @@ export function FleetAndCrewSection({
             </RevealText>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/75 p-1.5">
+          <div className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/75 p-1.5 sm:flex-wrap">
             {divisions.map((div) => {
               const active = div === selectedDivision;
               return (
@@ -199,7 +206,7 @@ export function FleetAndCrewSection({
                   key={div}
                   type="button"
                   onClick={() => setSelectedDivision(div)}
-                  className={`relative rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+                  className={`relative shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
                     active
                       ? "text-[#030C16] font-semibold"
                       : "text-[#9BC2D6] hover:text-[#EAF4F8]"
@@ -228,7 +235,7 @@ export function FleetAndCrewSection({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.2) }}
-              className="group flex items-baseline justify-between gap-4 border-b border-[#5ED3D5]/18 py-5 transition-colors hover:border-[#5ED3D5]/55"
+              className="group flex flex-col gap-2 border-b border-[#5ED3D5]/18 py-5 transition-colors hover:border-[#5ED3D5]/55 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
             >
               <div className="flex items-baseline gap-4">
                 <span className="font-mono text-xs text-[#FF5A1F]">
@@ -244,7 +251,7 @@ export function FleetAndCrewSection({
                 </div>
               </div>
 
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 pl-8 text-left sm:pl-0 sm:text-right">
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5ED3D5]">
                   {member.division}
                 </div>

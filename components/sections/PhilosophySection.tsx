@@ -68,24 +68,29 @@ export function PhilosophySection() {
   const slideCounterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
 
-    // Desktop: Full-bleed edge-to-edge 4-spread horizontal monograph driven by vertical scroll
-    mm.add("(min-width: 1024px)", () => {
-      const section = sectionRef.current;
-      const track = trackRef.current;
-      if (!section || !track) return;
-
+    const ctx = gsap.context(() => {
       const getDistance = () =>
         Math.max(0, track.scrollWidth - window.innerWidth);
 
-      const tween = gsap.to(track, {
+      if (slideCounterRef.current) {
+        slideCounterRef.current.textContent =
+          window.innerWidth >= 1024 ? "SPREAD 01 OF 04" : "01 / 07";
+      }
+
+      gsap.to(track, {
         x: () => -getDistance(),
         ease: "none",
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${getDistance()}`,
+          end: () =>
+            `+=${Math.round(
+              getDistance() * (window.innerWidth < 1024 ? 0.85 : 1)
+            )}`,
           pin: true,
           scrub: 0.9,
           invalidateOnRefresh: true,
@@ -95,63 +100,48 @@ export function PhilosophySection() {
               progressBarRef.current.style.width = `${(self.progress * 100).toFixed(1)}%`;
             }
             if (slideCounterRef.current) {
-              const idx = Math.min(4, Math.floor(self.progress * 3.99) + 1);
-              slideCounterRef.current.textContent = `SPREAD 0${idx} OF 04`;
+              const total = window.innerWidth >= 1024 ? 4 : 7;
+              const idx = Math.min(
+                total,
+                Math.floor(self.progress * (total - 0.01)) + 1
+              );
+              slideCounterRef.current.textContent =
+                total === 4 ? `SPREAD 0${idx} OF 04` : `0${idx} / 07`;
             }
           },
         },
       });
+    }, sectionRef);
 
-      return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-      };
-    });
-
-    return () => mm.revert();
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       ref={sectionRef}
       id="philosophy"
-      className="relative overflow-hidden border-y border-[#5ED3D5]/25 lg:h-screen"
+      className="relative h-[100svh] overflow-hidden border-y border-[#5ED3D5]/25 lg:h-screen"
     >
-      {/* Fixed Monograph Progress Hairline Bar on Desktop */}
-      <div className="pointer-events-none relative z-20 hidden w-full items-center justify-between border-b border-[#084E81]/20 bg-[#030C16]/85 px-10 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] lg:flex">
-        <span>02 · DOCK FILOSOFIS · 15M → 38M</span>
-        <div className="mx-8 h-[2px] flex-1 overflow-hidden bg-[#084E81]/45">
-          <div
-            ref={progressBarRef}
-            style={{ width: "0%" }}
-            className="h-full bg-gradient-to-r from-[#5ED3D5] via-[#329290] to-[#FF5A1F]"
-          />
-        </div>
-        <span ref={slideCounterRef} className="text-[#FF5A1F]">
-          SPREAD 01 OF 04
-        </span>
-      </div>
-
-      {/* Horizontal 4-Spread Monograph Track (Edge-to-Edge, No Floating Rounded Cards) */}
+      {/* Horizontal Monograph Track (7 full-screen slides on mobile -> 4 wide spreads on desktop) */}
       <div
         ref={trackRef}
-        className="flex flex-col lg:h-[calc(100vh-41px)] lg:w-max lg:flex-row"
+        className="flex h-[calc(100svh-37px)] w-max flex-row lg:h-[calc(100vh-41px)]"
         style={{ willChange: "transform" }}
       >
-        {/* SPREAD 01: Seafoam Paper (60%) + Deep Ocean Blue Emblem (40%) */}
-        <article className="grid w-full shrink-0 border-b border-[#084E81]/20 lg:h-full lg:w-screen lg:grid-cols-12 lg:border-b-0 lg:border-r lg:border-[#5ED3D5]/25">
-          <div className="flex flex-col justify-between bg-[#F2F7FA] px-6 py-14 text-[#041B2D] sm:px-12 lg:col-span-7 lg:px-16 lg:py-16">
+        {/* SPREAD 01: Deep Ocean Abyss (60%) + Deep Ocean Blue Emblem (40%) */}
+        <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
+          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#04182B]/92 px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#329290]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px] sm:tracking-[0.24em]">
                 15M · ASAL NAMA &amp; PALET RESMI
               </div>
-              <h2 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-[#084E81] sm:text-5xl lg:text-6xl">
+              <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#EAF4F8] sm:mt-4 sm:text-5xl lg:text-6xl">
                 “Segara” —{" "}
-                <span className="font-serif font-normal italic text-[#329290]">
+                <span className="font-serif font-normal italic text-[#5ED3D5]">
                   Samudra Pengetahuan
                 </span>
               </h2>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#041B2D]/80 sm:text-base">
+              <p className="mt-3 max-w-xl text-xs leading-relaxed text-[#CFE6F1]/85 sm:mt-5 sm:text-base">
                 Berasal dari bahasa Jawa Kuno yang bermakna lautan luas. Seperti
                 samudra yang selalu mengalir, beradaptasi, dan mencipta, Tim ROV
                 Sagara Itenas hadir untuk menjelajahi batas-batas rekayasa
@@ -160,15 +150,15 @@ export function PhilosophySection() {
             </div>
 
             {/* Official 6-Color Architectural Stripes */}
-            <div className="mt-10 border-t border-[#084E81]/15 pt-6">
-              <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#329290]">
+            <div className="mt-4 border-t border-[#5ED3D5]/20 pt-3 sm:mt-10 sm:pt-6">
+              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:mb-3">
                 SAGARA COLOR SYSTEM
               </div>
-              <div className="grid grid-cols-3 gap-0 border border-[#084E81]/15 sm:grid-cols-6">
+              <div className="grid grid-cols-2 gap-0 border border-[#5ED3D5]/25 sm:grid-cols-3 lg:grid-cols-6">
                 {SAGARA_PALETTE.map((swatch) => (
                   <div
                     key={swatch.hex}
-                    className="flex h-24 flex-col justify-between p-2.5 transition-transform hover:-translate-y-1"
+                    className="flex h-14 flex-col justify-between p-2 transition-transform hover:-translate-y-1 sm:h-24 sm:p-2.5"
                     style={{
                       backgroundColor: swatch.hex,
                       color: swatch.lightText ? "#EAF4F8" : "#041B2D",
@@ -186,23 +176,23 @@ export function PhilosophySection() {
             </div>
           </div>
 
-          <div className="relative flex flex-col justify-between bg-[#084E81] px-6 py-14 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:px-14 lg:py-16">
+          <div className="relative flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5]">
               <span>SIMBOL PENYU LAUT</span>
               <span>GEOMETRIS · SIMETRIS</span>
             </div>
 
-            <div className="relative my-10 flex items-center justify-center">
-              <div className="absolute h-56 w-56 rounded-full border border-[#5ED3D5]/25" />
-              <div className="absolute h-72 w-72 rounded-full border border-dashed border-[#7CAFDF]/20" />
+            <div className="relative my-4 flex items-center justify-center sm:my-10">
+              <div className="absolute h-44 w-44 rounded-full border border-[#5ED3D5]/25 sm:h-56 sm:w-56" />
+              <div className="absolute h-56 w-56 rounded-full border border-dashed border-[#7CAFDF]/20 sm:h-72 sm:w-72" />
               <SagaraLogo
                 variant="white"
                 showWordmark
-                className="relative h-28 w-auto sm:h-32"
+                className="relative h-24 w-auto sm:h-32"
               />
             </div>
 
-            <p className="border-t border-[#5ED3D5]/20 pt-5 text-sm leading-relaxed text-[#EAF4F8]/85">
+            <p className="border-t border-[#5ED3D5]/20 pt-4 text-xs leading-relaxed text-[#EAF4F8]/85 sm:pt-5 sm:text-sm">
               Penyu laut adalah navigator alami samudra berpresisi tinggi —
               dipadukan dengan garis sirkuit PCB dan roda gigi teknik sebagai
               simbol ketangguhan rekayasa ITENAS Bandung.
@@ -211,73 +201,73 @@ export function PhilosophySection() {
         </article>
 
         {/* SPREAD 02: Full-Bleed Teal-to-Ocean Architectural Triptych (Tiga Pilar) */}
-        <article className="flex w-full shrink-0 flex-col justify-between bg-gradient-to-br from-[#329290] via-[#084E81] to-[#04233C] px-6 py-14 text-[#EAF4F8] sm:px-12 lg:h-full lg:w-screen lg:border-r lg:border-[#5ED3D5]/25 lg:px-16 lg:py-16">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAF4F8]/20 pb-4 font-mono text-[11px] uppercase tracking-[0.22em]">
+        <article className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-gradient-to-br from-[#329290] via-[#084E81] to-[#04233C] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:px-16 lg:pt-24 lg:pb-14">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAF4F8]/20 pb-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]">
             <span className="text-[#5ED3D5]">22M · TIGA PILAR FILOSOFI</span>
             <span>SAGARA ITENAS BANDUNG</span>
           </div>
 
-          <div className="my-auto grid divide-y divide-[#EAF4F8]/20 py-8 md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="my-auto grid divide-y divide-[#EAF4F8]/20 py-2 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-8">
             {THREE_PILLARS.map((pillar) => (
               <div
                 key={pillar.num}
-                className="group flex flex-col justify-between py-6 md:px-8 md:py-4 first:md:pl-0 last:md:pr-0"
+                className="group flex flex-col justify-between py-2.5 md:px-8 md:py-4 first:md:pl-0 last:md:pr-0"
               >
                 <div>
-                  <span className="font-mono text-sm font-semibold text-[#5ED3D5] transition-colors group-hover:text-[#FF5A1F]">
+                  <span className="font-mono text-xs font-semibold text-[#5ED3D5] transition-colors group-hover:text-[#FF5A1F] sm:text-sm">
                     {pillar.num}
                   </span>
-                  <h3 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-[#EAF4F8] lg:text-5xl">
+                  <h3 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#EAF4F8] sm:mt-4 sm:text-4xl lg:text-5xl">
                     {pillar.title}
                   </h3>
                 </div>
-                <p className="mt-8 max-w-xs text-base leading-relaxed text-[#EAF4F8]/85">
+                <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#EAF4F8]/85 sm:mt-8 sm:text-base">
                   {pillar.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-[#EAF4F8]/20 pt-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+          <div className="border-t border-[#EAF4F8]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:pt-4">
             MELAMPAUI BATAS · MENEMBUS KEDALAMAN
           </div>
         </article>
 
-        {/* SPREAD 03: Seafoam Paper Visi + Dusty Blue Nilai Ledger */}
-        <article className="grid w-full shrink-0 lg:h-full lg:w-screen lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
-          <div className="flex flex-col justify-between bg-[#F2F7FA] px-6 py-14 text-[#041B2D] sm:px-12 lg:col-span-7 lg:px-16 lg:py-16">
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#329290]">
+        {/* SPREAD 03: Abyssal Visi + Deep Ocean Nilai Ledger */}
+        <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
+          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#031426]/92 px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:text-[11px] sm:tracking-[0.24em]">
               30M · VISI TIM SAGARA
             </div>
 
-            <blockquote className="my-8 font-serif text-3xl italic leading-snug text-[#084E81] sm:text-4xl lg:text-5xl">
+            <blockquote className="my-4 font-serif text-2xl italic leading-snug text-[#EAF4F8] sm:my-8 sm:text-4xl lg:text-5xl">
               “Menjadi tim ROV terdepan yang membawa nama ITENAS ke panggung
               nasional dan internasional, dengan semangat eksplorasi tanpa batas
               dan inovasi yang berpijak pada kearifan lokal.”
             </blockquote>
 
-            <div className="border-t border-[#084E81]/15 pt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#3B7DB0]">
+            <div className="border-t border-[#5ED3D5]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF] sm:pt-4">
               INSTITUT TEKNOLOGI NASIONAL BANDUNG
             </div>
           </div>
 
-          <div className="flex flex-col justify-between bg-[#3B7DB0] px-6 py-14 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:px-14 lg:py-16">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#EAF4F8]/80">
+          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#0A3A63] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAF4F8]/80 sm:text-[11px]">
               EMPAT KOMPAS NILAI INTI
             </div>
 
             <div className="my-auto divide-y divide-[#EAF4F8]/20 border-y border-[#EAF4F8]/20">
               {CORE_VALUES.map((val, idx) => (
-                <div key={val.label} className="py-5">
+                <div key={val.label} className="py-2.5 sm:py-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-xl font-bold text-[#EAF4F8]">
+                    <span className="font-display text-base font-bold text-[#EAF4F8] sm:text-xl">
                       {val.label}
                     </span>
                     <span className="font-mono text-xs text-[#5ED3D5]">
                       0{idx + 1}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#EAF4F8]/85">
+                  <p className="mt-1 text-xs leading-relaxed text-[#EAF4F8]/85 sm:mt-1.5 sm:text-sm">
                     {val.detail}
                   </p>
                 </div>
@@ -291,19 +281,19 @@ export function PhilosophySection() {
         </article>
 
         {/* SPREAD 04: Empat Misi + Full-Height ROV Underwater Deployment */}
-        <article className="grid w-full shrink-0 bg-[#084E81] text-[#EAF4F8] lg:h-full lg:w-screen lg:grid-cols-12">
-          <div className="flex flex-col justify-between px-6 py-14 sm:px-12 lg:col-span-6 lg:px-16 lg:py-16">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
+        <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:bg-[#084E81] lg:text-[#EAF4F8]">
+          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-6 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:text-[11px]">
               38M · EMPAT MISI STRATEGIS
             </div>
 
-            <div className="my-auto divide-y divide-[#5ED3D5]/20 border-y border-[#5ED3D5]/20 py-2">
+            <div className="my-auto divide-y divide-[#5ED3D5]/20 border-y border-[#5ED3D5]/20 py-1 sm:py-2">
               {MISSIONS.map((misi, idx) => (
-                <div key={idx} className="flex items-start gap-5 py-5">
+                <div key={idx} className="flex items-start gap-3.5 py-2.5 sm:gap-5 sm:py-5">
                   <span className="font-mono text-xs font-semibold text-[#FF5A1F]">
                     0{idx + 1}
                   </span>
-                  <p className="text-sm leading-relaxed text-[#EAF4F8]/90 sm:text-base">
+                  <p className="text-xs leading-relaxed text-[#EAF4F8]/90 sm:text-base">
                     {misi}
                   </p>
                 </div>
@@ -317,7 +307,7 @@ export function PhilosophySection() {
 
           <div
             data-cursor="ROV"
-            className="relative min-h-[340px] border-t border-[#5ED3D5]/20 lg:col-span-6 lg:h-full lg:border-l lg:border-t-0"
+            className="relative h-full w-screen shrink-0 border-t border-[#5ED3D5]/20 lg:col-span-6 lg:w-auto lg:border-l lg:border-t-0"
           >
             <Image
               src="/images/rov-mission-depth.jpg"
@@ -328,7 +318,7 @@ export function PhilosophySection() {
               className="object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030C16]/85 via-transparent to-[#084E81]/25" />
-            <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between">
+            <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-2 sm:bottom-8 sm:left-8 sm:right-8">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
                   FIELD OPERATION
@@ -343,6 +333,22 @@ export function PhilosophySection() {
             </div>
           </div>
         </article>
+      </div>
+
+      {/* Fixed Monograph Progress Hairline Bar on Mobile & Desktop (Bottom — Never Collides with Top Navbar) */}
+      <div className="pointer-events-none relative z-20 flex w-full items-center justify-between border-t border-[#5ED3D5]/20 bg-[#030C16]/90 px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#5ED3D5] sm:px-10 sm:py-3 sm:text-[10px] sm:tracking-[0.22em]">
+        <span className="hidden sm:inline">02 · DOCK FILOSOFIS · 15M → 38M</span>
+        <span className="sm:hidden">15M → 38M</span>
+        <div className="mx-4 h-[2px] flex-1 overflow-hidden bg-[#084E81]/45 sm:mx-8">
+          <div
+            ref={progressBarRef}
+            style={{ width: "0%" }}
+            className="h-full bg-gradient-to-r from-[#5ED3D5] via-[#329290] to-[#FF5A1F]"
+          />
+        </div>
+        <span ref={slideCounterRef} className="text-[#FF5A1F]">
+          01 / 04
+        </span>
       </div>
     </section>
   );

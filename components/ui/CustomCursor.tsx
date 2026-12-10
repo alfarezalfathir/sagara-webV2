@@ -7,59 +7,114 @@ export function CustomCursor() {
   const turtleRef = useRef<SVGSVGElement>(null);
   const prevXRef = useRef(0);
   const prevYRef = useRef(0);
+  const lastTouchTimeRef = useRef(0);
+  const lastLabelRef = useRef("");
+  const lastInteractiveRef = useRef(false);
 
   const [cursorLabel, setCursorLabel] = useState<string>("");
   const [isInteractive, setIsInteractive] = useState(false);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!finePointer) return;
-
-    document.body.classList.add("custom-cursor-active");
-
-    const handleMove = (e: PointerEvent) => {
-      const node = cursorRef.current;
-      if (node) {
-        // Direct DOM transform update: zero spring lag, instant 1:1 tracking
-        node.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    const hideCursor = () => {
+      document.body.classList.remove("custom-cursor-active");
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = "0";
       }
+      if (lastLabelRef.current !== "") {
+        lastLabelRef.current = "";
+        setCursorLabel("");
+      }
+      if (lastInteractiveRef.current) {
+        lastInteractiveRef.current = false;
+        setIsInteractive(false);
+      }
+    };
 
-      const dx = e.clientX - prevXRef.current;
-      const dy = e.clientY - prevYRef.current;
-      prevXRef.current = e.clientX;
-      prevYRef.current = e.clientY;
+    const updateCursor = (
+      clientX: number,
+      clientY: number,
+      target: EventTarget | null
+    ) => {
+      const node = cursorRef.current;
+      if (!node) return;
+
+      document.body.classList.add("custom-cursor-active");
+      node.style.opacity = "1";
+      node.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+
+      const dx = clientX - prevXRef.current;
+      const dy = clientY - prevYRef.current;
+      prevXRef.current = clientX;
+      prevYRef.current = clientY;
 
       if (turtleRef.current && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
         const tilt = Math.max(-28, Math.min(28, dx * 1.4 - dy * 0.4));
         turtleRef.current.style.transform = `rotate(${tilt.toFixed(1)}deg)`;
       }
 
-      setVisible(true);
-
-      const target = e.target as HTMLElement | null;
-      const tagged = target?.closest<HTMLElement>("[data-cursor]");
-      const interactive = target?.closest<HTMLElement>(
+      const el = target instanceof Element ? target : null;
+      const tagged = el?.closest<HTMLElement>("[data-cursor]");
+      const interactive = el?.closest<HTMLElement>(
         "a, button, [role='button'], input, textarea, select"
       );
 
-      setCursorLabel(tagged?.getAttribute("data-cursor") ?? "");
-      setIsInteractive(Boolean(tagged || interactive));
+      const nextLabel = tagged?.getAttribute("data-cursor") ?? "";
+      const nextInteractive = Boolean(tagged || interactive);
+
+      if (nextLabel !== lastLabelRef.current) {
+        lastLabelRef.current = nextLabel;
+        setCursorLabel(nextLabel);
+      }
+      if (nextInteractive !== lastInteractiveRef.current) {
+        lastInteractiveRef.current = nextInteractive;
+        setIsInteractive(nextInteractive);
+      }
     };
 
-    const handleLeave = () => {
-      setVisible(false);
-      setCursorLabel("");
-      setIsInteractive(false);
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") {
+        lastTouchTimeRef.current = performance.now();
+        hideCursor();
+        return;
+      }
+      updateCursor(e.clientX, e.clientY, e.target);
     };
 
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    document.addEventListener("mouseleave", handleLeave);
+    const handleMouseMove = (e: MouseEvent) => {
+      if (performance.now() - lastTouchTimeRef.current < 700) {
+        return;
+      }
+      updateCursor(e.clientX, e.clientY, e.target);
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") {
+        lastTouchTimeRef.current = performance.now();
+        hideCursor();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        hideCursor();
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    document.documentElement.addEventListener("mouseleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       document.body.classList.remove("custom-cursor-active");
-      window.removeEventListener("pointermove", handleMove);
-      document.removeEventListener("mouseleave", handleLeave);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      document.documentElement.removeEventListener("mouseleave", hideCursor);
+      window.removeEventListener("blur", hideCursor);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
@@ -67,10 +122,8 @@ export function CustomCursor() {
     <div
       ref={cursorRef}
       aria-hidden="true"
-      style={{ transform: "translate3d(-100px, -100px, 0)" }}
-      className={`pointer-events-none fixed left-0 top-0 z-[9999] hidden md:block transition-opacity duration-150 ${
-        visible ? "opacity-100" : "opacity-0"
-      }`}
+      style={{ transform: "translate3d(-100px, -100px, 0)", opacity: 0 }}
+      className="pointer-events-none fixed left-0 top-0 z-[9999] transition-opacity duration-150"
     >
       <div className="relative -translate-x-1/2 -translate-y-1/2 flex items-center gap-2">
         {/* Minimalist Geometric Sea-Turtle Silhouette */}
@@ -86,10 +139,7 @@ export function CustomCursor() {
           }`}
         >
           {/* Head */}
-          <path
-            d="M32 6L37 13L32 19L27 13Z"
-            fill="currentColor"
-          />
+          <path d="M32 6L37 13L32 19L27 13Z" fill="currentColor" />
           {/* Front Flippers */}
           <path
             d="M32 19C43 19 52 25 57 34L44 35L32 19Z"
@@ -102,10 +152,7 @@ export function CustomCursor() {
             fillOpacity="0.9"
           />
           {/* Geometric Carapace */}
-          <path
-            d="M32 18L44 35L32 54L20 35Z"
-            fill="currentColor"
-          />
+          <path d="M32 18L44 35L32 54L20 35Z" fill="currentColor" />
           {/* Rear Flippers */}
           <path
             d="M41 40L51 49C44 52 38 49 32 45"

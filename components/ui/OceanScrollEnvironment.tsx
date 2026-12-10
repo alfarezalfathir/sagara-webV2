@@ -117,16 +117,51 @@ export function OceanScrollEnvironment() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let isMobile = window.innerWidth < 768;
+    let scale = isMobile ? 0.5 : 0.75;
+    let width = (canvas.width = Math.round(window.innerWidth * scale));
+    let height = (canvas.height = Math.round(window.innerHeight * scale));
+    let galleryActive = false;
+    let rovActive = false;
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      isMobile = window.innerWidth < 768;
+      scale = isMobile ? 0.5 : 0.75;
+      width = canvas.width = Math.round(window.innerWidth * scale);
+      height = canvas.height = Math.round(window.innerHeight * scale);
     };
     window.addEventListener("resize", handleResize);
 
-    const count = width < 768 ? 38 : 72;
+    // Pause background canvas automatically when #gallery chamber or mobile #rov-viewer 3D stage is active
+    const galleryEl = document.getElementById("gallery");
+    const galleryObserver = galleryEl
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (entry) galleryActive = entry.isIntersecting;
+          },
+          { threshold: 0.15 }
+        )
+      : null;
+    if (galleryEl && galleryObserver) {
+      galleryObserver.observe(galleryEl);
+    }
+
+    const rovEl = document.getElementById("rov-viewer");
+    const rovObserver = rovEl
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (entry) rovActive = entry.isIntersecting;
+          },
+          { threshold: 0.2 }
+        )
+      : null;
+    if (rovEl && rovObserver) {
+      rovObserver.observe(rovEl);
+    }
+
+    const count = isMobile ? 16 : 42;
     const particles: OceanParticle[] = Array.from({ length: count }, (_, idx) => {
       const layer = (idx % 3) as 0 | 1 | 2;
       return {
@@ -185,18 +220,26 @@ export function OceanScrollEnvironment() {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      pointerX = e.clientX;
-      pointerY = e.clientY;
+      pointerX = e.clientX * scale;
+      pointerY = e.clientY * scale;
     };
 
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    if (finePointer) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    }
 
+    let frameParity = 0;
     const render = () => {
-      if (!document.hidden) {
-        tick += 1;
-        scrollVelocity *= 0.92;
-        ctx.clearRect(0, 0, width, height);
+      const paused = document.hidden || galleryActive || (isMobile && rovActive);
+      if (!paused) {
+        frameParity += 1;
+        if (!isMobile || frameParity % 2 === 1) {
+          const step = isMobile ? 1.85 : 1;
+          tick += step;
+          scrollVelocity *= 0.92;
+          ctx.clearRect(0, 0, width, height);
 
         // 1. Dynamic Swaying Volumetric Sunlight Shafts (fade softly toward trench)
         const rayDepthFactor = Math.max(0.18, 1 - scrollProgress * 0.82);
@@ -289,6 +332,7 @@ export function OceanScrollEnvironment() {
             }
           }
         }
+        }
       }
 
       rafId = requestAnimationFrame(render);
@@ -298,9 +342,13 @@ export function OceanScrollEnvironment() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      galleryObserver?.disconnect();
+      rovObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("pointermove", handlePointerMove);
+      if (finePointer) {
+        window.removeEventListener("pointermove", handlePointerMove);
+      }
     };
   }, []);
 
@@ -327,7 +375,7 @@ export function OceanScrollEnvironment() {
           alt=""
           fill
           unoptimized
-          priority
+          loading="eager"
           sizes="100vw"
           className="object-cover object-top opacity-75"
         />

@@ -10,8 +10,11 @@ import type {
   HeroContentResult,
   SiteContentSchemaMode,
   TeamMember,
+  TeamMemberInput,
+  UpdateGalleryInput,
   UploadGalleryInput,
   Vehicle,
+  VehicleInput,
 } from "@/lib/types";
 import { getSupabaseClient } from "./client";
 
@@ -379,6 +382,112 @@ export async function updateHeroContent(
   }
 }
 
+type SupabaseInstance = NonNullable<ReturnType<typeof getSupabaseClient>>;
+
+function formatSupabaseWriteError(message: string, table: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes("row-level security") || lower.includes("permission denied")) {
+    return `${message} — Aktifkan RLS policy WRITE untuk role authenticated pada tabel "${table}" di Supabase SQL Editor.`;
+  }
+  return message;
+}
+
+function extractMissingColumn(message: string): string | null {
+  const postgrestMatch = /Could not find the '([^']+)' column/.exec(message);
+  if (postgrestMatch?.[1]) return postgrestMatch[1];
+  const pgMatch = /column "([^"]+)" of relation/.exec(message);
+  if (pgMatch?.[1]) return pgMatch[1];
+  return null;
+}
+
+async function getTableColumns(
+  supabase: SupabaseInstance,
+  table: string
+): Promise<Set<string> | null> {
+  const { data, error } = await supabase.from(table).select("*").limit(1);
+  if (error || !data || data.length === 0 || !isRecord(data[0])) {
+    return null;
+  }
+  return new Set(Object.keys(data[0]));
+}
+
+function buildAdaptiveRecord(
+  existingCols: Set<string> | null,
+  fields: Array<{ candidates: string[]; value: unknown }>
+): RawRecord {
+  const record: RawRecord = {};
+  for (const field of fields) {
+    if (field.value === undefined) continue;
+    if (existingCols) {
+      const matchedCol = field.candidates.find((c) => existingCols.has(c));
+      if (matchedCol) {
+        record[matchedCol] = field.value;
+      }
+    } else if (field.candidates[0]) {
+      record[field.candidates[0]] = field.value;
+    }
+  }
+  return record;
+}
+
+async function runMutationWithColumnRetry<T>(
+  initialPayload: RawRecord,
+  executor: (
+    payload: RawRecord
+  ) => PromiseLike<{ data: T | null; error: { message: string } | null }>
+): Promise<{ data: T | null; error: { message: string } | null }> {
+  const currentPayload: RawRecord = { ...initialPayload };
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const result = await executor(currentPayload);
+    if (!result.error) return result;
+
+    const missingCol = extractMissingColumn(result.error.message);
+    if (missingCol && missingCol in currentPayload) {
+      delete currentPayload[missingCol];
+      if (Object.keys(currentPayload).length === 0) {
+        return result;
+      }
+      continue;
+    }
+
+    return result;
+  }
+
+  return executor(currentPayload);
+}
+
+function mapVehicleRow(row: RawRecord, idx: number): Vehicle {
+  return {
+    id: readString(row, ["id"], `veh-${idx + 1}`),
+    code: readString(row, ["code", "serial", "tag"], `ROV-0${idx + 1}`),
+    name: readString(row, ["name", "title", "model"], `SAGARA UNIT ${idx + 1}`),
+    year: readString(row, ["year", "season", "generation"], "2025"),
+    depthRating: readString(row, ["depth_rating", "max_depth", "depth"], "100M"),
+    status: readString(row, ["status", "state"], "ACTIVE").toUpperCase(),
+    weight: readString(row, ["weight", "mass"], "16.0 KG"),
+    thrusters: readString(row, ["thrusters", "propulsion"], "6x Vectored BLDC"),
+    dimensions: readString(row, ["dimensions", "size"], "520 x 400 x 320 mm"),
+    description: readString(
+      row,
+      ["description", "summary", "specs", "notes"],
+      "Wahana robotika bawah air Sagara Itenas Bandung."
+    ),
+  };
+}
+
+function mapTeamMemberRow(row: RawRecord, idx: number): TeamMember {
+  return {
+    id: readString(row, ["id"], `tm-${idx + 1}`),
+    name: readString(row, ["name", "full_name"], `Member ${idx + 1}`),
+    role: readString(row, ["role", "position", "title"], "ROV Engineer"),
+    division: readString(row, ["division", "department", "squad"], "Engineering"),
+    batch: readString(row, ["batch", "generation", "year"], "2023"),
+    major: readString(row, ["major", "program", "study_program"], "Itenas Bandung"),
+    avatarUrl: readString(row, ["avatar_url", "image_url", "photo_url"]) || undefined,
+  };
+}
+
 export async function fetchVehicles(): Promise<{
   vehicles: Vehicle[];
   source: "supabase" | "fallback";
@@ -394,23 +503,7 @@ export async function fetchVehicles(): Promise<{
       return { vehicles: FALLBACK_VEHICLES, source: "fallback" };
     }
 
-    const mapped = data.filter(isRecord).map((row, idx): Vehicle => ({
-      id: readString(row, ["id"], `veh-${idx + 1}`),
-      code: readString(row, ["code", "serial", "tag"], `ROV-0${idx + 1}`),
-      name: readString(row, ["name", "title", "model"], `SAGARA UNIT ${idx + 1}`),
-      year: readString(row, ["year", "season", "generation"], "2025"),
-      depthRating: readString(row, ["depth_rating", "max_depth", "depth"], "100M"),
-      status: readString(row, ["status", "state"], "ACTIVE").toUpperCase(),
-      weight: readString(row, ["weight", "mass"], "16.0 KG"),
-      thrusters: readString(row, ["thrusters", "propulsion"], "6x Vectored BLDC"),
-      dimensions: readString(row, ["dimensions", "size"], "520 x 400 x 320 mm"),
-      description: readString(
-        row,
-        ["description", "summary", "specs", "notes"],
-        "Wahana robotika bawah air Sagara Itenas Bandung."
-      ),
-    }));
-
+    const mapped = data.filter(isRecord).map(mapVehicleRow);
     return { vehicles: mapped, source: "supabase" };
   } catch {
     return { vehicles: FALLBACK_VEHICLES, source: "fallback" };
@@ -432,16 +525,7 @@ export async function fetchTeamMembers(): Promise<{
       return { members: FALLBACK_TEAM_MEMBERS, source: "fallback" };
     }
 
-    const mapped = data.filter(isRecord).map((row, idx): TeamMember => ({
-      id: readString(row, ["id"], `tm-${idx + 1}`),
-      name: readString(row, ["name", "full_name"], `Member ${idx + 1}`),
-      role: readString(row, ["role", "position", "title"], "ROV Engineer"),
-      division: readString(row, ["division", "department", "squad"], "Engineering"),
-      batch: readString(row, ["batch", "generation", "year"], "2023"),
-      major: readString(row, ["major", "program", "study_program"], "Itenas Bandung"),
-      avatarUrl: readString(row, ["avatar_url", "image_url", "photo_url"]) || undefined,
-    }));
-
+    const mapped = data.filter(isRecord).map(mapTeamMemberRow);
     return { members: mapped, source: "supabase" };
   } catch {
     return { members: FALLBACK_TEAM_MEMBERS, source: "fallback" };
@@ -624,6 +708,299 @@ export async function deleteGalleryPost(
     await supabase.storage.from(BUCKET_NAME).remove([path]);
   }
 
+  return { ok: true };
+}
+
+export async function updateGalleryPost(
+  id: string,
+  input: UpdateGalleryInput
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  try {
+    const existingCols = await getTableColumns(supabase, "gallery_posts");
+    const payload = buildAdaptiveRecord(existingCols, [
+      { candidates: ["title", "name", "heading"], value: input.title.trim() },
+      {
+        candidates: ["category", "tag", "type"],
+        value: input.category.trim() || "Pool Test",
+      },
+      {
+        candidates: ["caption", "description", "summary", "notes"],
+        value: input.caption.trim(),
+      },
+    ]);
+
+    const { error } = await runMutationWithColumnRetry(payload, (clean) =>
+      supabase.from("gallery_posts").update(clean).eq("id", id).select("id")
+    );
+
+    return error
+      ? { ok: false, error: formatSupabaseWriteError(error.message, "gallery_posts") }
+      : { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal memperbarui data galeri.",
+    };
+  }
+}
+
+export async function createVehicle(
+  input: VehicleInput
+): Promise<{ ok: boolean; vehicle?: Vehicle; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  try {
+    const existingCols = await getTableColumns(supabase, "vehicles");
+    const payload = buildAdaptiveRecord(existingCols, [
+      { candidates: ["code", "serial", "tag"], value: input.code.trim() },
+      { candidates: ["name", "title", "model"], value: input.name.trim() },
+      { candidates: ["year", "season", "generation"], value: input.year.trim() },
+      {
+        candidates: ["depth_rating", "max_depth", "depth"],
+        value: input.depthRating.trim(),
+      },
+      {
+        candidates: ["status", "state"],
+        value: input.status.trim().toUpperCase() || "ACTIVE",
+      },
+      { candidates: ["weight", "mass"], value: input.weight.trim() },
+      {
+        candidates: ["thrusters", "propulsion"],
+        value: input.thrusters.trim(),
+      },
+      {
+        candidates: ["dimensions", "size"],
+        value: input.dimensions.trim(),
+      },
+      {
+        candidates: ["description", "summary", "specs", "notes"],
+        value: input.description.trim(),
+      },
+    ]);
+
+    const { data, error } = await runMutationWithColumnRetry(payload, (clean) =>
+      supabase.from("vehicles").insert(clean).select("*").single()
+    );
+
+    if (error || !isRecord(data)) {
+      return {
+        ok: false,
+        error: formatSupabaseWriteError(
+          error?.message ?? "Gagal menambahkan wahana ROV.",
+          "vehicles"
+        ),
+      };
+    }
+
+    return { ok: true, vehicle: mapVehicleRow(data, 0) };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal menambahkan wahana ROV.",
+    };
+  }
+}
+
+export async function updateVehicle(
+  id: string,
+  input: VehicleInput
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  try {
+    const existingCols = await getTableColumns(supabase, "vehicles");
+    const payload = buildAdaptiveRecord(existingCols, [
+      { candidates: ["code", "serial", "tag"], value: input.code.trim() },
+      { candidates: ["name", "title", "model"], value: input.name.trim() },
+      { candidates: ["year", "season", "generation"], value: input.year.trim() },
+      {
+        candidates: ["depth_rating", "max_depth", "depth"],
+        value: input.depthRating.trim(),
+      },
+      {
+        candidates: ["status", "state"],
+        value: input.status.trim().toUpperCase() || "ACTIVE",
+      },
+      { candidates: ["weight", "mass"], value: input.weight.trim() },
+      {
+        candidates: ["thrusters", "propulsion"],
+        value: input.thrusters.trim(),
+      },
+      {
+        candidates: ["dimensions", "size"],
+        value: input.dimensions.trim(),
+      },
+      {
+        candidates: ["description", "summary", "specs", "notes"],
+        value: input.description.trim(),
+      },
+    ]);
+
+    const { error } = await runMutationWithColumnRetry(payload, (clean) =>
+      supabase.from("vehicles").update(clean).eq("id", id).select("id")
+    );
+
+    return error
+      ? { ok: false, error: formatSupabaseWriteError(error.message, "vehicles") }
+      : { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal memperbarui wahana ROV.",
+    };
+  }
+}
+
+export async function deleteVehicle(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const { error } = await supabase.from("vehicles").delete().eq("id", id);
+  if (error) {
+    return { ok: false, error: formatSupabaseWriteError(error.message, "vehicles") };
+  }
+  return { ok: true };
+}
+
+export async function createTeamMember(
+  input: TeamMemberInput
+): Promise<{ ok: boolean; member?: TeamMember; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  try {
+    const existingCols = await getTableColumns(supabase, "team_members");
+    const payload = buildAdaptiveRecord(existingCols, [
+      { candidates: ["name", "full_name"], value: input.name.trim() },
+      { candidates: ["role", "position", "title"], value: input.role.trim() },
+      {
+        candidates: ["division", "department", "squad"],
+        value: input.division.trim(),
+      },
+      {
+        candidates: ["batch", "generation", "year"],
+        value: input.batch.trim(),
+      },
+      {
+        candidates: ["major", "program", "study_program"],
+        value: input.major.trim(),
+      },
+      ...(input.avatarUrl?.trim()
+        ? [
+            {
+              candidates: ["avatar_url", "image_url", "photo_url"],
+              value: input.avatarUrl.trim(),
+            },
+          ]
+        : []),
+    ]);
+
+    const { data, error } = await runMutationWithColumnRetry(payload, (clean) =>
+      supabase.from("team_members").insert(clean).select("*").single()
+    );
+
+    if (error || !isRecord(data)) {
+      return {
+        ok: false,
+        error: formatSupabaseWriteError(
+          error?.message ?? "Gagal menambahkan anggota tim.",
+          "team_members"
+        ),
+      };
+    }
+
+    return { ok: true, member: mapTeamMemberRow(data, 0) };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal menambahkan anggota tim.",
+    };
+  }
+}
+
+export async function updateTeamMember(
+  id: string,
+  input: TeamMemberInput
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  try {
+    const existingCols = await getTableColumns(supabase, "team_members");
+    const payload = buildAdaptiveRecord(existingCols, [
+      { candidates: ["name", "full_name"], value: input.name.trim() },
+      { candidates: ["role", "position", "title"], value: input.role.trim() },
+      {
+        candidates: ["division", "department", "squad"],
+        value: input.division.trim(),
+      },
+      {
+        candidates: ["batch", "generation", "year"],
+        value: input.batch.trim(),
+      },
+      {
+        candidates: ["major", "program", "study_program"],
+        value: input.major.trim(),
+      },
+      ...(input.avatarUrl !== undefined
+        ? [
+            {
+              candidates: ["avatar_url", "image_url", "photo_url"],
+              value: input.avatarUrl.trim() || null,
+            },
+          ]
+        : []),
+    ]);
+
+    const { error } = await runMutationWithColumnRetry(payload, (clean) =>
+      supabase.from("team_members").update(clean).eq("id", id).select("id")
+    );
+
+    return error
+      ? { ok: false, error: formatSupabaseWriteError(error.message, "team_members") }
+      : { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal memperbarui anggota tim.",
+    };
+  }
+}
+
+export async function deleteTeamMember(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const { error } = await supabase.from("team_members").delete().eq("id", id);
+  if (error) {
+    return {
+      ok: false,
+      error: formatSupabaseWriteError(error.message, "team_members"),
+    };
+  }
   return { ok: true };
 }
 

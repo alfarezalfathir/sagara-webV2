@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -105,10 +105,22 @@ export default function RovScene({
   modelUrl,
   onSelectFocus,
 }: RovSceneProps) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={[1, 1.5]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+      gl={{ powerPreference: "high-performance", antialias: !isMobile }}
       camera={{ position: [3.25, 1.55, 3.35], fov: 40, near: 0.1, far: 45 }}
       className="h-full w-full"
     >
@@ -121,7 +133,7 @@ export default function RovScene({
         position={[3.5, 6, 4.5]}
         intensity={1.8}
         color="#EAF4F8"
-        castShadow
+        castShadow={!isMobile}
       />
       <pointLight position={[-3.2, 1.6, -2.6]} intensity={1.6} color="#5ED3D5" />
       <pointLight position={[2.6, 0.8, 2.8]} intensity={1.1} color="#084E81" />
@@ -135,7 +147,7 @@ export default function RovScene({
         activeFocus={focus}
         onSelectFocus={onSelectFocus}
       />
-      <RovBubbles count={65} />
+      <RovBubbles count={isMobile ? 24 : 48} />
 
       <CameraRig
         focus={focus}

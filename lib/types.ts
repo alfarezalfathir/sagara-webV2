@@ -68,3 +68,13 @@ export interface UploadGalleryInput {
   caption: string;
 }
 
+export interface UpdateGalleryInput {
+  title: string;
+  category: string;
+  caption: string;
+}
+
+export type VehicleInput = Omit<Vehicle, "id">;
+
+export type TeamMemberInput = Omit<TeamMember, "id">;
+

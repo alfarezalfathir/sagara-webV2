@@ -90,11 +90,11 @@ export function DepthMeter() {
         </div>
       </aside>
 
-      {/* Mobile Compact Depth Pill */}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-30 xl:hidden">
-        <div className="flex items-center gap-2 rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/85 px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#5ED3D5]" />
-          <span className="tabular-nums text-[#EAF4F8]">
+      {/* Mobile Compact Liquid Glass Depth Pill */}
+      <div className="pointer-events-none fixed bottom-12 right-3 z-30 sm:bottom-4 sm:right-4 xl:hidden">
+        <div className="liquid-glass-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px]">
+          <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-[#5ED3D5]" />
+          <span className="relative z-10 tabular-nums text-[#EAF4F8]">
             <span ref={mobileTextRef} className="text-[#FF5A1F]">
               00.0
             </span>

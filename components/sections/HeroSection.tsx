@@ -16,94 +16,84 @@ interface HeroSectionProps {
 
 export function HeroSection({ hero }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const waterlineRef = useRef<HTMLDivElement>(null);
-  const horizonBandRef = useRef<HTMLDivElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
   const tintRef = useRef<HTMLDivElement>(null);
-  const leftWordRef = useRef<HTMLDivElement>(null);
-  const rightWordRef = useRef<HTMLDivElement>(null);
-  const bottomStripRef = useRef<HTMLDivElement>(null);
+  const leftScrollRef = useRef<HTMLDivElement>(null);
+  const rightScrollRef = useRef<HTMLDivElement>(null);
+  const metaScrollRef = useRef<HTMLDivElement>(null);
+  const footerScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Timed smoothly right after ~1.9s cinematic Preloader curtain lift
-      gsap.from(".hero-enter", {
-        y: 28,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.08,
-        delay: 1.92,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
+      // 1. Entrance animation targets ONLY inner `.hero-enter` children (never the scroll-scrubbed wrappers)
+      gsap.fromTo(
+        ".hero-enter",
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.78,
+          stagger: 0.08,
+          delay: 1.5,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
 
+      // 2. Pinned underwater dive ScrollTrigger runs on BOTH mobile and desktop
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=115%",
+          end: () => (window.innerWidth < 768 ? "+=65%" : "+=85%"),
           pin: true,
-          scrub: 0.85,
+          scrub: 0.75,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
-      tl.to(
-        waterlineRef.current,
-        {
-          yPercent: -24,
-          scale: 1.12,
-          opacity: 0.25,
-          ease: "none",
-        },
+      tl.fromTo(
+        bgLayerRef.current,
+        { yPercent: 0, scale: 1 },
+        { yPercent: -10, scale: 1.1, ease: "none" },
         0
       )
-        .to(
-          horizonBandRef.current,
-          {
-            yPercent: -52,
-            scale: 1.08,
-            ease: "none",
-          },
-          0
-        )
-        .to(
+        .fromTo(
           tintRef.current,
-          {
-            opacity: 0.85,
-            ease: "none",
-          },
+          { opacity: 0.25 },
+          { opacity: 0.88, ease: "none" },
           0
         )
-        .to(
-          leftWordRef.current,
-          {
-            xPercent: -12,
-            opacity: 0.25,
-            ease: "none",
-          },
+        .fromTo(
+          metaScrollRef.current,
+          { y: 0, opacity: 1 },
+          { y: -18, opacity: 0.15, ease: "none" },
           0
         )
-        .to(
-          rightWordRef.current,
-          {
-            xPercent: 12,
-            opacity: 0.25,
-            ease: "none",
-          },
+        .fromTo(
+          leftScrollRef.current,
+          { xPercent: 0, opacity: 1 },
+          { xPercent: -9, opacity: 0.22, ease: "none" },
           0
         )
-        .to(
-          bottomStripRef.current,
-          {
-            y: -28,
-            opacity: 0.18,
-            ease: "none",
-          },
+        .fromTo(
+          rightScrollRef.current,
+          { xPercent: 0, opacity: 1 },
+          { xPercent: 9, opacity: 0.22, ease: "none" },
+          0
+        )
+        .fromTo(
+          footerScrollRef.current,
+          { y: 0, opacity: 1 },
+          { y: -24, opacity: 0.15, ease: "none" },
           0
         );
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+    };
   }, []);
 
   const titleParts = hero.title.trim().split(/\s+/);
@@ -115,145 +105,109 @@ export function HeroSection({ hero }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="mission"
-      className="relative flex h-screen flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28"
+      className="relative flex h-[100svh] flex-col justify-between overflow-hidden pt-20 pb-14 sm:h-screen sm:pt-28 sm:pb-8"
     >
-      {/* Sunlit Underwater Surface Ceiling & God-Rays Backdrop */}
+      {/* Pure Sunlit Underwater Surface Backdrop (Zero artificial horizontal cut bar) */}
       <div
-        ref={waterlineRef}
+        ref={bgLayerRef}
         className="pointer-events-none absolute inset-0"
-        style={{ willChange: "transform, opacity" }}
+        style={{ willChange: "transform" }}
       >
         <Image
           src="/images/ocean-surface-waterline.jpg"
           alt=""
           fill
           unoptimized
-          priority
+          loading="eager"
           sizes="100vw"
-          className="object-cover object-top opacity-95"
+          className="object-cover object-top"
         />
-        {/* Lighter top gradient so sunlit ocean ceiling & god-rays shine vividly, dark bottom for crisp text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#7CAFDF]/15 via-[#084E81]/30 to-[#030C16]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#030C16]/15 via-[#041D34]/28 to-[#020A14]/90" />
       </div>
 
-      {/* Central Luminous Underwater Caustic Horizon */}
-      <div
-        ref={horizonBandRef}
-        className="pointer-events-none absolute inset-x-0 top-[42%] z-0 overflow-hidden"
-        style={{ willChange: "transform" }}
-      >
-        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#5ED3D5] to-transparent opacity-75" />
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="animate-wave-slow -mt-4 h-16 w-[115%] text-[#5ED3D5]/28 sm:h-24"
-          fill="currentColor"
-        >
-          <path d="M0,48 C240,95 480,5 720,48 C960,90 1200,15 1440,52 L1440,120 L0,120 Z" />
-        </svg>
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="animate-wave-fast -mt-12 h-16 w-[115%] text-[#329290]/35 sm:h-24"
-          fill="currentColor"
-        >
-          <path d="M0,62 C320,12 640,104 960,54 C1200,18 1340,74 1440,48 L1440,120 L0,120 Z" />
-        </svg>
-      </div>
-
-      {/* Scroll-Driven Deep Ocean Submersion Wash */}
+      {/* Scroll-Driven Underwater Depth Transition Wash */}
       <div
         ref={tintRef}
-        style={{ opacity: 0.12 }}
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#084E81] via-[#052946] to-[#030C16]"
+        style={{ opacity: 0.25, willChange: "opacity" }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#084E81]/60 via-[#041D34]/80 to-[#020A14]"
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 sm:px-8 lg:px-12">
-        {/* Top Razor-Thin Maritime Coordinate Hairline */}
-        <div className="hero-enter flex flex-wrap items-center justify-between gap-3 border-b border-[#EAF4F8]/30 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAF4F8]">
-          <span className="inline-flex items-center gap-2.5 drop-shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-[#FF5A1F]" />
-            {hero.badge}
-          </span>
-          <span className="hidden text-[#EAF4F8]/90 md:inline">
-            6.8975° S — 107.6358° E
-          </span>
-          <span className="text-[#5ED3D5]">00.0M OCEAN SURFACE</span>
+        {/* Top Minimal Coordinate & Badge Line */}
+        <div ref={metaScrollRef} style={{ willChange: "transform, opacity" }}>
+          <div className="hero-enter flex flex-wrap items-center justify-between gap-2 pt-2">
+            <span className="liquid-glass-pill inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#EAF4F8] sm:tracking-[0.2em]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A1F]" />
+              <span className="truncate">{hero.badge}</span>
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:tracking-[0.22em]">
+              00.0M · SURFACE
+            </span>
+          </div>
         </div>
 
-        {/* Center Split-Horizon Typography */}
+        {/* Center Clean Display Headline & Subtitle */}
         <div className="my-auto py-4">
-          <div
-            ref={leftWordRef}
-            className="hero-enter"
-            style={{ willChange: "transform, opacity" }}
-          >
-            <h1 className="font-display text-[clamp(3.6rem,13.5vw,11.2rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.045em] text-[#EAF4F8] drop-shadow-[0_12px_36px_rgba(3,12,22,0.55)]">
+          <div ref={leftScrollRef} style={{ willChange: "transform, opacity" }}>
+            <h1 className="hero-enter break-words font-display text-[clamp(2.25rem,10.4vw,9.2rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[#EAF4F8] drop-shadow-[0_12px_36px_rgba(2,10,20,0.45)] sm:leading-[0.86]">
               {firstWord}
             </h1>
           </div>
 
-          <div
-            ref={rightWordRef}
-            className="hero-enter mt-2 flex items-baseline justify-between gap-4"
-            style={{ willChange: "transform, opacity" }}
-          >
+          <div ref={rightScrollRef} style={{ willChange: "transform, opacity" }}>
             <span
-              className="block font-display text-[clamp(3.6rem,13.5vw,11.2rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.045em] text-transparent drop-shadow-[0_8px_28px_rgba(3,12,22,0.45)]"
-              style={{ WebkitTextStroke: "1.5px rgba(234, 244, 248, 0.92)" }}
+              className="hero-enter mt-1 block break-words font-display text-[clamp(2.25rem,10.4vw,9.2rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-transparent sm:leading-[0.86]"
+              style={{ WebkitTextStroke: "1.5px rgba(234, 244, 248, 0.9)" }}
             >
               {restWords}
             </span>
-            <span className="hidden font-serif text-2xl italic text-[#EAF4F8] drop-shadow-sm lg:block xl:text-3xl">
-              “Menjelajah Kedalaman, Membangun Masa Depan”
-            </span>
           </div>
-        </div>
 
-        {/* Bottom Unboxed 3-Column Architectural Strip */}
-        <div
-          ref={bottomStripRef}
-          className="hero-enter grid gap-6 border-t border-[#5ED3D5]/30 pt-5 lg:grid-cols-12 lg:items-center"
-          style={{ willChange: "transform, opacity" }}
-        >
-          <div className="lg:col-span-5">
-            <p className="font-serif text-lg italic text-[#5ED3D5] sm:text-xl">
+          <div className="hero-enter mt-4 max-w-2xl sm:mt-6">
+            <p className="font-serif text-xl italic text-[#5ED3D5] sm:text-2xl">
+              “Menjelajah Kedalaman, Membangun Masa Depan”
+            </p>
+            <p className="mt-2 text-sm font-medium text-[#EAF4F8] sm:text-base">
               {hero.subtitle}
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#EAF4F8]/90 sm:text-sm">
+            <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#EAF4F8]/78 sm:text-sm">
               {hero.description}
             </p>
           </div>
+        </div>
 
-          <div className="flex justify-start lg:col-span-3 lg:justify-center">
-            <MagneticButton strength={0.3}>
-              <a
-                href="#philosophy"
-                data-cursor="DIVE"
-                className="group flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#5ED3D5]/55 bg-[#084E81]/50 font-mono text-[10px] uppercase tracking-[0.18em] text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-[#030C16]"
-              >
-                <span>DIVE</span>
-                <ArrowDown className="mt-1 h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
-              </a>
-            </MagneticButton>
-          </div>
+        {/* Bottom Clean Action & Telemetry Strip */}
+        <div ref={footerScrollRef} style={{ willChange: "transform, opacity" }}>
+          <div className="hero-enter flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <MagneticButton>
+                <a
+                  href="#rov-viewer"
+                  data-cursor="INSPECT"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030C16] transition-transform hover:scale-[1.03] sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.16em]"
+                >
+                  <span>{hero.ctaPrimaryLabel}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </MagneticButton>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-4 lg:justify-end">
-            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7CAFDF]">
-              <div>DEPTH RATING · 100M</div>
-              <div className="mt-1 text-[#EAF4F8]">PROPULSION · 6-DOF</div>
+              <MagneticButton strength={0.2}>
+                <a
+                  href="#philosophy"
+                  data-cursor="DIVE"
+                  className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5]/60 hover:text-[#5ED3D5] sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.16em]"
+                >
+                  <span>{hero.ctaSecondaryLabel}</span>
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </a>
+              </MagneticButton>
             </div>
 
-            <MagneticButton>
-              <a
-                href="#rov-viewer"
-                data-cursor="INSPECT"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.03]"
-              >
-                <span>{hero.ctaPrimaryLabel}</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </MagneticButton>
+            <div className="hidden items-center gap-6 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7CAFDF] sm:flex">
+              <span>RATING · 100M</span>
+              <span>DRIVE · 6-DOF</span>
+              <span className="text-[#5ED3D5]">ITENAS BANDUNG</span>
+            </div>
           </div>
         </div>
       </div>

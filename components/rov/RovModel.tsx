@@ -160,7 +160,7 @@ export function ProceduralRov({
         rotation={[Math.PI / 2, 0, 0]}
         castShadow
       >
-        <cylinderGeometry args={[0.215, 0.215, 1.16, 32]} />
+        <cylinderGeometry args={[0.215, 0.215, 1.16, 24]} />
         <meshPhysicalMaterial
           color="#BAE6FD"
           transparent
@@ -198,7 +198,7 @@ export function ProceduralRov({
         rotation={[Math.PI / 2, 0, 0]}
         castShadow
       >
-        <sphereGeometry args={[0.215, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <sphereGeometry args={[0.215, 24, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <meshPhysicalMaterial
           color="#5ED3D5"
           transparent

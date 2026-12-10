@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Syne,
+  Anton,
   Instrument_Serif,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
@@ -11,6 +12,12 @@ const syne = Syne({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
+});
+
+const anton = Anton({
+  variable: "--font-condensed",
+  subsets: ["latin"],
+  weight: ["400"],
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -50,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${syne.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${syne.variable} ${anton.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-screen bg-[#030C16] font-sans text-[#EAF4F8] selection:bg-[#FF5A1F] selection:text-[#030C16]">
         {children}

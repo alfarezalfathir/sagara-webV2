@@ -12,7 +12,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#5ED3D5]/25 bg-[#020A14] pt-24 pb-12">
+    <footer className="relative overflow-hidden bg-[#020A14] pt-20 pb-24 sm:pt-28 sm:pb-12">
       {/* Ocean Floor Seabed Visual Layer (100.0M Seafloor) */}
       <div className="pointer-events-none absolute inset-0">
         <Image
@@ -23,8 +23,8 @@ export function Footer() {
           sizes="100vw"
           className="object-cover object-bottom opacity-85"
         />
-        {/* Readability scrim keeping sandy ripples & caustic floor visible at bottom */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#020A14]/92 via-[#020A14]/65 to-[#020A14]/45" />
+        {/* Seamless fade from #020A14 above down to sandy seafloor */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#020A14] via-[#020A14]/65 to-[#020A14]/30" />
       </div>
 
       {/* Gently Animated Seabed Caustic Shimmer Line */}
@@ -46,7 +46,7 @@ export function Footer() {
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
             100.0M OCEAN FLOOR · SEABED REACHED
           </div>
-          <h2 className="mt-4 font-display text-[clamp(2.4rem,8vw,6.8rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.03em] text-[#EAF4F8]">
+          <h2 className="mt-4 font-display text-[clamp(2rem,9.2vw,6.8rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.03em] text-[#EAF4F8] sm:leading-[0.92]">
             MENEMBUS{" "}
             <span className="font-serif font-normal italic lowercase text-[#5ED3D5]">
               kedalaman.
@@ -97,12 +97,12 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-4 md:col-span-4 md:items-end">
+          <div className="flex flex-wrap items-center justify-start gap-3 md:col-span-4 md:flex-col md:items-end md:justify-between">
             <MagneticButton strength={0.22}>
               <Link
                 href="/admin"
                 data-cursor="ADMIN"
-                className="inline-flex items-center gap-2 rounded-full border border-[#5ED3D5]/35 bg-[#084E81]/50 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#5ED3D5] transition-colors hover:border-[#FF5A1F] hover:bg-[#FF5A1F] hover:text-[#030C16]"
+                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#5ED3D5] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>Admin Console</span>
@@ -114,7 +114,7 @@ export function Footer() {
                 type="button"
                 data-cursor="SURFACE"
                 onClick={scrollToTop}
-                className="inline-flex items-center gap-2 rounded-full border border-[#5ED3D5]/30 bg-[#030C16]/75 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
                 <span>Ascend to 00.0M</span>
                 <ArrowUp className="h-4 w-4 text-[#FF5A1F]" />

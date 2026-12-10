@@ -81,6 +81,12 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'gallery_posts' AND policyname = 'Auth write gallery_posts') THEN
     CREATE POLICY "Auth write gallery_posts" ON public.gallery_posts FOR ALL TO authenticated USING (true) WITH CHECK (true);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'vehicles' AND policyname = 'Auth write vehicles') THEN
+    CREATE POLICY "Auth write vehicles" ON public.vehicles FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'team_members' AND policyname = 'Auth write team_members') THEN
+    CREATE POLICY "Auth write team_members" ON public.team_members FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
 END $$;
 
 -- Storage bucket `sagara-images` (Public Read, Authenticated Insert/Delete)

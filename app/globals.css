@@ -26,6 +26,7 @@
   --color-soft: var(--soft-blue);
   --color-accent: var(--rov-orange);
   --font-display: var(--font-display), "Syne", system-ui, sans-serif;
+  --font-condensed: var(--font-condensed), "Anton", Impact, sans-serif;
   --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
@@ -52,12 +53,18 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-@media (pointer: fine) {
-  body.custom-cursor-active,
-  body.custom-cursor-active a,
-  body.custom-cursor-active button {
-    cursor: none !important;
-  }
+body.custom-cursor-active,
+body.custom-cursor-active a,
+body.custom-cursor-active button,
+body.custom-cursor-active [role="button"],
+body.custom-cursor-active canvas {
+  cursor: none !important;
+}
+
+body.custom-cursor-active input,
+body.custom-cursor-active textarea,
+body.custom-cursor-active select {
+  cursor: text !important;
 }
 
 /* Lightweight GPU-only waterline ripple drift */
@@ -102,6 +109,102 @@ html.lenis body {
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Liquid Glass refraction & subtle water sheen */
+@keyframes liquidSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(220%, 0, 0);
+  }
+}
+
+@layer components {
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      155deg,
+      rgba(8, 36, 62, 0.62) 0%,
+      rgba(4, 20, 38, 0.56) 52%,
+      rgba(3, 14, 28, 0.68) 100%
+    );
+    backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
+    -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+      inset 1px 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1.5px 6px rgba(94, 211, 213, 0.3),
+      0 12px 34px rgba(2, 10, 20, 0.48);
+  }
+
+  .liquid-glass::before,
+  .liquid-glass-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(255, 255, 255, 0.03) 44%,
+      transparent 50%
+    );
+    pointer-events: none;
+  }
+
+  .liquid-glass-pill {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      155deg,
+      rgba(8, 36, 62, 0.62) 0%,
+      rgba(4, 20, 38, 0.56) 52%,
+      rgba(3, 14, 28, 0.68) 100%
+    );
+    backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
+    -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+      inset 1px 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1.5px 6px rgba(94, 211, 213, 0.3),
+      0 12px 34px rgba(2, 10, 20, 0.48);
+  }
+
+  .liquid-glass-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.16) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    animation: liquidSheen 7.5s ease-in-out infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .liquid-glass,
+  .liquid-glass-pill {
+    backdrop-filter: blur(11px) saturate(155%) brightness(0.95);
+    -webkit-backdrop-filter: blur(11px) saturate(155%) brightness(0.95);
+  }
 }
 
 /* Minimal deep-sea scrollbar */
