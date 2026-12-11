@@ -4,18 +4,24 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  DEFAULT_HERO_CONTENT,
-  FALLBACK_GALLERY_POSTS,
-  FALLBACK_TEAM_MEMBERS,
-  FALLBACK_VEHICLES,
-} from "@/lib/fallback-data";
-import {
   fetchGalleryPosts,
   fetchHeroContent,
+  fetchSponsors,
   fetchTeamMembers,
   fetchVehicles,
+  getCachedGalleryPosts,
+  getCachedHeroContent,
+  getCachedSponsors,
+  getCachedTeamMembers,
+  getCachedVehicles,
 } from "@/lib/supabase/data";
-import type { GalleryPost, HeroContent, TeamMember, Vehicle } from "@/lib/types";
+import type {
+  GalleryPost,
+  HeroContent,
+  Sponsor,
+  TeamMember,
+  Vehicle,
+} from "@/lib/types";
 import { DivePortalGallery } from "./DivePortalGallery";
 import { HeroSection } from "./HeroSection";
 import { HomeClosingChapters } from "./HomeClosingChapters";
@@ -24,22 +30,31 @@ import { HomeEditorialSummary } from "./HomeEditorialSummary";
 gsap.registerPlugin(ScrollTrigger);
 
 export function HomePortfolio() {
-  const [hero, setHero] = useState<HeroContent>(DEFAULT_HERO_CONTENT);
-  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
-  const [members, setMembers] = useState<TeamMember[]>(FALLBACK_TEAM_MEMBERS);
-  const [posts, setPosts] = useState<GalleryPost[]>(FALLBACK_GALLERY_POSTS);
+  const [hero, setHero] = useState<HeroContent>(() => getCachedHeroContent());
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => getCachedVehicles());
+  const [members, setMembers] = useState<TeamMember[]>(() =>
+    getCachedTeamMembers()
+  );
+  const [posts, setPosts] = useState<GalleryPost[]>(() =>
+    getCachedGalleryPosts()
+  );
+  const [sponsors, setSponsors] = useState<Sponsor[]>(() =>
+    getCachedSponsors()
+  );
 
   useEffect(() => {
     let active = true;
     let rafId = 0;
 
     async function loadPublicData() {
-      const [heroRes, vehiclesRes, membersRes, galleryRes] = await Promise.all([
-        fetchHeroContent(),
-        fetchVehicles(),
-        fetchTeamMembers(),
-        fetchGalleryPosts(),
-      ]);
+      const [heroRes, vehiclesRes, membersRes, galleryRes, sponsorsRes] =
+        await Promise.all([
+          fetchHeroContent(),
+          fetchVehicles(),
+          fetchTeamMembers(),
+          fetchGalleryPosts(),
+          fetchSponsors(),
+        ]);
 
       if (!active) return;
 
@@ -47,6 +62,7 @@ export function HomePortfolio() {
       setVehicles(vehiclesRes.vehicles);
       setMembers(membersRes.members);
       setPosts(galleryRes.posts);
+      setSponsors(sponsorsRes.sponsors);
 
       rafId = requestAnimationFrame(() => {
         ScrollTrigger.refresh();
@@ -77,6 +93,7 @@ export function HomePortfolio() {
         members={members}
         vehicleCount={vehicles.length}
         postCount={posts.length}
+        sponsors={sponsors}
       />
     </>
   );

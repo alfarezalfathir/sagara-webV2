@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { prefetchPublicData } from "@/lib/supabase/data";
 
 let preloaderCompleted = false;
 
@@ -15,30 +16,68 @@ export function Preloader() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const duration = 1250;
+    const minDuration = 1150;
+    const maxWaitDuration = 2600;
     const start = performance.now();
     let rafId = 0;
+    let hideTimer = 0;
+    let dataReady = false;
+    let finished = false;
+
+    const finishPreloader = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(rafId);
+      setProgress(100);
+      hideTimer = window.setTimeout(() => {
+        preloaderCompleted = true;
+        setVisible(false);
+      }, 200);
+    };
+
+    void prefetchPublicData().finally(() => {
+      dataReady = true;
+      if (performance.now() - start >= minDuration) {
+        finishPreloader();
+      }
+    });
+
+    const safetyTimer = window.setTimeout(() => {
+      dataReady = true;
+      if (performance.now() - start >= minDuration) {
+        finishPreloader();
+      }
+    }, maxWaitDuration);
 
     const tick = (now: number) => {
       const elapsed = now - start;
-      const ratio = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - ratio, 3);
-      setProgress(Math.round(eased * 100));
-
-      if (ratio < 1) {
-        rafId = requestAnimationFrame(tick);
+      if (elapsed >= minDuration && dataReady) {
+        finishPreloader();
+        return;
       }
+
+      if (elapsed < minDuration) {
+        const ratio = elapsed / minDuration;
+        const eased = 1 - Math.pow(1 - ratio, 3);
+        const cap = dataReady ? 100 : 92;
+        setProgress(Math.round(eased * cap));
+      } else {
+        const extraRatio = Math.min(
+          1,
+          (elapsed - minDuration) / Math.max(1, maxWaitDuration - minDuration)
+        );
+        setProgress(Math.round(92 + extraRatio * 6));
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
 
-    const hideTimer = window.setTimeout(() => {
-      preloaderCompleted = true;
-      setVisible(false);
-    }, 1480);
-
     return () => {
+      finished = true;
       cancelAnimationFrame(rafId);
+      window.clearTimeout(safetyTimer);
       window.clearTimeout(hideTimer);
     };
   }, []);
@@ -87,4 +126,3 @@ export function Preloader() {
     </AnimatePresence>
   );
 }
-

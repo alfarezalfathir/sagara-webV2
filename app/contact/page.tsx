@@ -13,27 +13,23 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Send } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { submitContactMessage } from "@/lib/supabase/data";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const TOPIC_OPTIONS = [
-  "Riset & Kolaborasi",
-  "Sponsorship",
-  "Media & Publikasi",
-  "Join Team",
-] as const;
-
 function ContactContent() {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLDivElement>(null);
   const sonarInnerRef = useRef<HTMLDivElement>(null);
   const sonarOuterRef = useRef<HTMLDivElement>(null);
   const formWrapRef = useRef<HTMLDivElement>(null);
 
   const searchParams = useSearchParams();
-  const urlTopic = searchParams.get("topic") ?? "Riset & Kolaborasi";
+  const urlTopic = searchParams.get("topic") ?? t.contact.topics[0].value;
 
   const [topicOverride, setTopicOverride] = useState<{
     param: string;
@@ -42,10 +38,18 @@ function ContactContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [savedToDb, setSavedToDb] = useState(false);
+  const [submitNote, setSubmitNote] = useState("");
 
   const topic =
     topicOverride?.param === urlTopic ? topicOverride.value : urlTopic;
+
+  const activeTopicLabel =
+    t.contact.topics.find(
+      (opt) => opt.value.toLowerCase() === topic.toLowerCase()
+    )?.label ?? topic;
 
   useIsomorphicLayoutEffect(() => {
     const section = sectionRef.current;
@@ -130,36 +134,51 @@ function ContactContent() {
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
+
+    setSubmitting(true);
+    setSubmitNote("");
+    const res = await submitContactMessage({
+      topic: activeTopicLabel,
+      name,
+      email,
+      message,
+    });
+    setSubmitting(false);
+
+    setSavedToDb(res.ok);
+    if (!res.ok) {
+      setSubmitNote(res.error ?? t.contact.fallbackNote);
+    }
     setSubmitted(true);
   };
 
   const mailtoHref = `mailto:sagara.rov@itenas.ac.id?subject=${encodeURIComponent(
-    `[Sagara Web] ${topic} — ${name || "Inquiry"}`
+    `[Sagara Web] ${activeTopicLabel} — ${name || "Inquiry"}`
   )}&body=${encodeURIComponent(
-    `Nama: ${name}\nEmail: ${email}\nTopik: ${topic}\n\n${message}`
+    `Name: ${name}\nEmail: ${email}\nTopic: ${activeTopicLabel}\n\n${message}`
   )}`;
 
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Contact — Itenas Bandung"
-        titleLead="Hubungi"
-        titleItalic="Tim Sagara"
-        description="Terbuka untuk diskusi riset robotika bawah air, kemitraan industri, liputan media, dan kolaborasi bersama Institut Teknologi Nasional Bandung."
+        eyebrow={t.contact.opening.eyebrow}
+        titleLead={t.contact.opening.titleLead}
+        titleItalic={t.contact.opening.titleItalic}
+        description={t.contact.opening.description}
         metaLeft={{
-          label: "Kampus",
-          value: "Jl. PH.H. Mustofa No.23, Bandung",
+          label: t.contact.opening.metaLeftLabel,
+          value: t.contact.opening.metaLeftValue,
         }}
         metaCenter={{
-          label: "Koordinat Lab",
-          value: "6.8975° S, 107.6358° E",
+          label: t.contact.opening.metaCenterLabel,
+          value: t.contact.opening.metaCenterValue,
         }}
         scrollAnchor={{
-          label: "Kanal Komunikasi",
-          action: "Gulir untuk Mengirim Pesan",
+          label: t.contact.opening.scrollLabel,
+          action: t.contact.opening.scrollAction,
           href: "#contact-channels",
         }}
       />
@@ -194,7 +213,7 @@ function ContactContent() {
                 <div className="sonar-line h-px w-full bg-[#5ED3D5]/20" />
                 <div className="py-5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                    Laboratorium &amp; Kampus
+                    {t.contact.labLabel}
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#EAF4F8]">
                     Institut Teknologi Nasional (ITENAS) Bandung
@@ -209,7 +228,7 @@ function ContactContent() {
 
                 <div className="py-5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                    Email Resmi Tim
+                    {t.contact.emailLabel}
                   </div>
                   <a
                     href="mailto:sagara.rov@itenas.ac.id"
@@ -222,7 +241,7 @@ function ContactContent() {
 
                 <div className="py-5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                    Kanal Sosial
+                    {t.contact.socialLabel}
                   </div>
                   <div className="mt-2 space-y-1 font-mono text-xs text-[#9BC2D6]">
                     <div>Instagram: @sagara_itenas</div>
@@ -243,66 +262,87 @@ function ContactContent() {
                 {submitted ? (
                   <div className="space-y-5 py-6">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5ED3D5]">
-                      Pesan Siap Dikirim
+                      {savedToDb ? t.contact.savedEyebrow : t.contact.readyEyebrow}
                     </div>
                     <h2 className="font-display text-2xl font-bold text-[#EAF4F8] sm:text-3xl">
-                      Terima kasih, {name}.
+                      {t.contact.thankYouPrefix} {name}.
                     </h2>
                     <p className="text-sm leading-relaxed text-[#CFE6F1]/85">
-                      Ringkasan pesan untuk topik{" "}
+                      {savedToDb
+                        ? t.contact.savedBodyStart
+                        : t.contact.readyBodyStart}{" "}
                       <span className="font-semibold text-[#5ED3D5]">
-                        {topic}
+                        {activeTopicLabel}
                       </span>{" "}
-                      telah disiapkan. Klik tombol di bawah untuk langsung
-                      mengirimkannya melalui aplikasi email Anda.
+                      {savedToDb
+                        ? t.contact.savedBodyEnd
+                        : t.contact.readyBodyEnd}
                     </p>
+                    {!savedToDb && submitNote && (
+                      <p className="rounded-lg border border-[#FF5A1F]/35 bg-[#FF5A1F]/10 px-3.5 py-2.5 font-mono text-[11px] text-[#FF5A1F]">
+                        {t.contact.fallbackNote}
+                      </p>
+                    )}
                     <div className="flex flex-wrap gap-3 pt-2">
                       <a
                         href={mailtoHref}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16]"
+                        className={`inline-flex items-center gap-2 rounded-full px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] ${
+                          savedToDb
+                            ? "border border-[#5ED3D5]/35 bg-[#030C16]/80 text-[#5ED3D5] hover:border-[#5ED3D5]"
+                            : "bg-[#FF5A1F] text-[#030C16]"
+                        }`}
                       >
                         <Mail className="h-4 w-4" />
-                        <span>Kirim via Email Client</span>
+                        <span>
+                          {savedToDb
+                            ? t.contact.openEmailOptionalBtn
+                            : t.contact.sendEmailBtn}
+                        </span>
                       </a>
                       <button
                         type="button"
                         onClick={() => {
                           setSubmitted(false);
+                          setSavedToDb(false);
+                          setSubmitNote("");
                           setName("");
                           setEmail("");
                           setMessage("");
                         }}
                         className="rounded-full border border-white/25 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] hover:border-[#5ED3D5]"
                       >
-                        Buat Pesan Baru
+                        {t.contact.newMsgBtn}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="border-b border-white/12 pb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#5ED3D5]">
-                      Kirim Pesan Langsung
+                      {t.contact.formHeader}
                     </div>
 
                     <div>
                       <label className="mb-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
-                        Topik Pembahasan
+                        {t.contact.topicLabel}
                       </label>
                       <div className="flex flex-wrap gap-1.5">
-                        {TOPIC_OPTIONS.map((opt) => (
+                        {t.contact.topics.map((opt) => (
                           <button
-                            key={opt}
+                            key={opt.value}
                             type="button"
                             onClick={() =>
-                              setTopicOverride({ param: urlTopic, value: opt })
+                              setTopicOverride({
+                                param: urlTopic,
+                                value: opt.value,
+                              })
                             }
                             className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase ${
-                              topic.toLowerCase() === opt.toLowerCase()
+                              topic.toLowerCase() === opt.value.toLowerCase()
                                 ? "border-[#5ED3D5] bg-[#5ED3D5]/18 text-[#5ED3D5]"
                                 : "border-white/15 bg-[#030C16]/70 text-[#9BC2D6]"
                             }`}
                           >
-                            {opt}
+                            {opt.label}
                           </button>
                         ))}
                       </div>
@@ -311,27 +351,27 @@ function ContactContent() {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
-                          Nama / Institusi
+                          {t.contact.nameLabel}
                         </label>
                         <input
                           type="text"
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="Nama lengkap atau perusahaan"
+                          placeholder={t.contact.namePlaceholder}
                           className="w-full rounded-lg border border-white/15 bg-[#030C16]/85 px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                         />
                       </div>
                       <div>
                         <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
-                          Alamat Email
+                          {t.contact.emailInputLabel}
                         </label>
                         <input
                           type="email"
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="nama@institusi.co.id"
+                          placeholder={t.contact.emailPlaceholder}
                           className="w-full rounded-lg border border-white/15 bg-[#030C16]/85 px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                         />
                       </div>
@@ -339,24 +379,27 @@ function ContactContent() {
 
                     <div>
                       <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.16em] text-[#9BC2D6]">
-                        Pesan
+                        {t.contact.messageLabel}
                       </label>
                       <textarea
                         rows={4}
                         required
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Tuliskan rencana kolaborasi, riset, atau sponsorship..."
+                        placeholder={t.contact.messagePlaceholder}
                         className="w-full rounded-lg border border-white/15 bg-[#030C16]/85 px-3.5 py-2.5 text-sm text-[#EAF4F8] outline-none focus:border-[#5ED3D5]"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.02]"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.02] disabled:opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
-                      <span>Siapkan Pesan</span>
+                      <span>
+                        {submitting ? t.contact.submittingBtn : t.contact.submitBtn}
+                      </span>
                     </button>
                   </form>
                 )}
@@ -369,15 +412,18 @@ function ContactContent() {
   );
 }
 
+function ContactFallback() {
+  const { t } = useLanguage();
+  return (
+    <div className="flex min-h-[70vh] items-center justify-center pt-28 font-mono text-xs uppercase tracking-[0.2em] text-[#5ED3D5]">
+      {t.contact.loading}
+    </div>
+  );
+}
+
 export default function ContactPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[70vh] items-center justify-center pt-28 font-mono text-xs uppercase tracking-[0.2em] text-[#5ED3D5]">
-          Memuat halaman kontak...
-        </div>
-      }
-    >
+    <Suspense fallback={<ContactFallback />}>
       <ContactContent />
     </Suspense>
   );

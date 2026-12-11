@@ -11,10 +11,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Award,
   CheckCircle2,
   Cpu,
   ExternalLink,
   ImagePlus,
+  Inbox,
   LayoutTemplate,
   LogOut,
   Pencil,
@@ -25,14 +27,18 @@ import {
   X,
 } from "lucide-react";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { InboxAdminTab } from "@/components/admin/InboxAdminTab";
+import { SponsorsAdminTab } from "@/components/admin/SponsorsAdminTab";
 import { TeamAdminTab } from "@/components/admin/TeamAdminTab";
 import { VehiclesAdminTab } from "@/components/admin/VehiclesAdminTab";
 import { DEFAULT_HERO_CONTENT } from "@/lib/fallback-data";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import {
   deleteGalleryPost,
+  fetchContactMessages,
   fetchGalleryPosts,
   fetchHeroContent,
+  fetchSponsors,
   fetchTeamMembers,
   fetchVehicles,
   updateGalleryPost,
@@ -40,14 +46,16 @@ import {
   uploadGalleryPost,
 } from "@/lib/supabase/data";
 import type {
+  ContactMessage,
   GalleryPost,
   HeroContent,
   SiteContentSchemaMode,
+  Sponsor,
   TeamMember,
   Vehicle,
 } from "@/lib/types";
 
-type AdminTab = "hero" | "vehicles" | "team" | "gallery";
+type AdminTab = "hero" | "vehicles" | "team" | "gallery" | "sponsors" | "inbox";
 
 const CATEGORY_PRESETS = ["Competition", "Pool Test", "Fabrication", "Team"];
 
@@ -79,6 +87,12 @@ export default function AdminDashboardPage() {
   const [membersSource, setMembersSource] = useState<"supabase" | "fallback">(
     "fallback"
   );
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+  const [sponsorsSource, setSponsorsSource] = useState<"supabase" | "fallback">(
+    "fallback"
+  );
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [messagesReady, setMessagesReady] = useState(true);
 
   // Gallery state
   const [galleryPosts, setGalleryPosts] = useState<GalleryPost[]>([]);
@@ -122,11 +136,20 @@ export default function AdminDashboardPage() {
     let active = true;
 
     async function loadAdminData() {
-      const [heroRes, vehiclesRes, membersRes, galleryRes] = await Promise.all([
-        fetchHeroContent(),
-        fetchVehicles(),
-        fetchTeamMembers(),
-        fetchGalleryPosts(),
+      const [
+        heroRes,
+        vehiclesRes,
+        membersRes,
+        galleryRes,
+        sponsorsRes,
+        messagesRes,
+      ] = await Promise.all([
+        fetchHeroContent({ force: true }),
+        fetchVehicles({ force: true }),
+        fetchTeamMembers({ force: true }),
+        fetchGalleryPosts({ force: true }),
+        fetchSponsors({ force: true }),
+        fetchContactMessages(),
       ]);
       if (!active) return;
 
@@ -142,6 +165,10 @@ export default function AdminDashboardPage() {
       setMembersSource(membersRes.source);
       setGalleryPosts(galleryRes.posts);
       setGallerySource(galleryRes.source);
+      setSponsors(sponsorsRes.sponsors);
+      setSponsorsSource(sponsorsRes.source);
+      setContactMessages(messagesRes.messages);
+      setMessagesReady(messagesRes.ready);
     }
 
     async function verifySession() {
@@ -208,7 +235,7 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const refreshed = await fetchHeroContent();
+    const refreshed = await fetchHeroContent({ force: true });
     setHeroForm(refreshed.hero);
     setHeroSchemaMeta({
       schemaMode: refreshed.schemaMode,
@@ -268,7 +295,7 @@ export default function AdminDashboardPage() {
       fileInputRef.current.value = "";
     }
 
-    const refreshed = await fetchGalleryPosts();
+    const refreshed = await fetchGalleryPosts({ force: true });
     setGalleryPosts(refreshed.posts);
     setGallerySource(refreshed.source);
     showToast(
@@ -288,23 +315,37 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const refreshed = await fetchGalleryPosts();
+    const refreshed = await fetchGalleryPosts({ force: true });
     setGalleryPosts(refreshed.posts);
     setGallerySource(refreshed.source);
     showToast("success", "Foto galeri dan objek storage berhasil dihapus.");
   };
 
   const refreshVehicles = async () => {
-    const res = await fetchVehicles();
+    const res = await fetchVehicles({ force: true });
     setVehicles(res.vehicles);
     setVehiclesSource(res.source);
   };
 
   const refreshMembers = async () => {
-    const res = await fetchTeamMembers();
+    const res = await fetchTeamMembers({ force: true });
     setMembers(res.members);
     setMembersSource(res.source);
   };
+
+  const refreshSponsors = async () => {
+    const res = await fetchSponsors({ force: true });
+    setSponsors(res.sponsors);
+    setSponsorsSource(res.source);
+  };
+
+  const refreshInbox = async () => {
+    const messagesRes = await fetchContactMessages();
+    setContactMessages(messagesRes.messages);
+    setMessagesReady(messagesRes.ready);
+  };
+
+  const unreadMessagesCount = contactMessages.filter((m) => !m.isRead).length;
 
   const handleStartEditGallery = (post: GalleryPost) => {
     setEditingGalleryId(post.id);
@@ -334,7 +375,7 @@ export default function AdminDashboardPage() {
     }
 
     setEditingGalleryId(null);
-    const refreshed = await fetchGalleryPosts();
+    const refreshed = await fetchGalleryPosts({ force: true });
     setGalleryPosts(refreshed.posts);
     setGallerySource(refreshed.source);
     showToast("success", "Metadata galeri berhasil diperbarui.");
@@ -448,7 +489,51 @@ export default function AdminDashboardPage() {
             <ImagePlus className="h-4 w-4" />
             <span>Gallery ({galleryPosts.length})</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("sponsors")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
+              activeTab === "sponsors"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            <span>Sponsors ({sponsors.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("inbox")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
+              activeTab === "inbox"
+                ? "bg-[#FF5A1F] font-semibold text-[#030C16]"
+                : "text-[#9BC2D6] hover:text-[#EAF4F8]"
+            }`}
+          >
+            <Inbox className="h-4 w-4" />
+            <span>
+              Inbox ({unreadMessagesCount > 0 ? `${unreadMessagesCount} baru` : contactMessages.length})
+            </span>
+          </button>
         </div>
+
+        {activeTab === "sponsors" && (
+          <SponsorsAdminTab
+            sponsors={sponsors}
+            source={sponsorsSource}
+            onRefresh={refreshSponsors}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === "inbox" && (
+          <InboxAdminTab
+            messages={contactMessages}
+            messagesReady={messagesReady}
+            onRefresh={refreshInbox}
+            onToast={showToast}
+          />
+        )}
 
         {activeTab === "vehicles" && (
           <VehiclesAdminTab

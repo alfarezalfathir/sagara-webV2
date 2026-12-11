@@ -13,6 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,58 +21,26 @@ type DropdownKey = "garage" | "activities";
 
 interface SubNavItem {
   label: string;
-  desc: string;
   href: string;
 }
 
 const GARAGE_LINKS: SubNavItem[] = [
-  {
-    label: "Dock Overview",
-    desc: "Pusat riset dan rekayasa ROV Sagara",
-    href: "/garage",
-  },
-  {
-    label: "3D ROV Digital Twin",
-    desc: "Inspeksi model 3D dan komponen wahana",
-    href: "/garage/rov-3d",
-  },
-  {
-    label: "Armada Wahana",
-    desc: "Spesifikasi dan arsip unit ROV",
-    href: "/garage/fleet",
-  },
+  { label: "Dock Overview", href: "/garage" },
+  { label: "3D ROV Digital Twin", href: "/garage/rov-3d" },
+  { label: "Armada Wahana", href: "/garage/fleet" },
 ];
 
 const ACTIVITIES_LINKS: SubNavItem[] = [
-  {
-    label: "All Activities",
-    desc: "Semua dokumentasi riset dan lapangan",
-    href: "/activities",
-  },
-  {
-    label: "3D DIVE Portal",
-    desc: "Galeri interaktif 3D di halaman utama",
-    href: "/#gallery",
-  },
-  {
-    label: "Competition",
-    desc: "Rekam jejak misi dan kompetisi robotika",
-    href: "/activities?category=Competition",
-  },
-  {
-    label: "Pool Test",
-    desc: "Uji stabilitas, kalibrasi, dan thruster",
-    href: "/activities?category=Pool%20Test",
-  },
-  {
-    label: "Fabrication",
-    desc: "Manufaktur rangka, dome, dan elektronika",
-    href: "/activities?category=Fabrication",
-  },
+  { label: "All Activities", href: "/activities" },
+  { label: "3D DIVE Portal", href: "/#gallery" },
+  { label: "Competition", href: "/activities?category=Competition" },
+  { label: "Pool Test", href: "/activities?category=Pool%20Test" },
+  { label: "Fabrication", href: "/activities?category=Fabrication" },
 ];
 
 export function Navbar() {
   const pathname = usePathname() ?? "/";
+  const { locale, setLocale, t } = useLanguage();
   const headerRef = useRef<HTMLElement>(null);
   const causticRef = useRef<HTMLDivElement>(null);
   const depthRef = useRef<HTMLSpanElement>(null);
@@ -344,7 +313,7 @@ export function Navbar() {
                   className="absolute left-0 top-full w-72 pt-2"
                 >
                   <div className="rounded-lg border border-white/15 bg-[#041424]/95 p-1.5 shadow-2xl backdrop-blur-xl">
-                    {GARAGE_LINKS.map((sub) => (
+                    {GARAGE_LINKS.map((sub, idx) => (
                       <Link
                         key={sub.href}
                         href={sub.href}
@@ -355,7 +324,7 @@ export function Navbar() {
                           {sub.label}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#9BC2D6]">
-                          {sub.desc}
+                          {t.nav.garageDescriptions[idx]}
                         </div>
                       </Link>
                     ))}
@@ -450,7 +419,7 @@ export function Navbar() {
                   className="absolute left-0 top-full w-72 pt-2"
                 >
                   <div className="rounded-lg border border-white/15 bg-[#041424]/95 p-1.5 shadow-2xl backdrop-blur-xl">
-                    {ACTIVITIES_LINKS.map((sub) => (
+                    {ACTIVITIES_LINKS.map((sub, idx) => (
                       <Link
                         key={sub.href}
                         href={sub.href}
@@ -461,7 +430,7 @@ export function Navbar() {
                           {sub.label}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#9BC2D6]">
-                          {sub.desc}
+                          {t.nav.activitiesDescriptions[idx]}
                         </div>
                       </Link>
                     ))}
@@ -526,15 +495,44 @@ export function Navbar() {
           </Link>
         </nav>
 
-        {/* Right Utility: Integrated Scroll Depth + Subtle Admin + Mobile Menu */}
-        <div className="flex items-center gap-3.5">
+        {/* Right Utility: Scroll Depth + EN/ID Switcher + Admin + Mobile Menu */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span
             ref={depthRef}
-            className="font-mono text-[11px] tabular-nums tracking-[0.14em] text-[#5ED3D5]"
-            aria-label="Kedalaman scroll"
+            className="hidden font-mono text-[11px] tabular-nums tracking-[0.14em] text-[#5ED3D5] sm:inline"
+            aria-label={t.nav.depthAriaLabel}
           >
             00.0m
           </span>
+
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center border border-white/20 bg-white/[0.04] p-0.5 font-mono text-[10px] uppercase tracking-[0.12em]"
+          >
+            <button
+              type="button"
+              onClick={() => setLocale("en")}
+              className={`px-2 py-1 transition-colors ${
+                locale === "en"
+                  ? "bg-[#5ED3D5] font-semibold text-[#030C16]"
+                  : "text-[#CFE6F1]/75 hover:text-white"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale("id")}
+              className={`px-2 py-1 transition-colors ${
+                locale === "id"
+                  ? "bg-[#5ED3D5] font-semibold text-[#030C16]"
+                  : "text-[#CFE6F1]/75 hover:text-white"
+              }`}
+            >
+              ID
+            </button>
+          </div>
 
           <Link
             href="/admin"
@@ -548,7 +546,9 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-white/[0.04] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5] lg:hidden"
-            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+            aria-label={
+              mobileOpen ? t.nav.closeMenuLabel : t.nav.openMenuLabel
+            }
           >
             {mobileOpen ? (
               <X className="h-4 w-4" />

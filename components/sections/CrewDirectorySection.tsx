@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { TeamMember } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,6 +17,7 @@ interface CrewDirectorySectionProps {
 }
 
 export function CrewDirectorySection({ members }: CrewDirectorySectionProps) {
+  const { t } = useLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
   const [selectedDivision, setSelectedDivision] = useState<string>("All");
 
@@ -127,7 +129,7 @@ export function CrewDirectorySection({ members }: CrewDirectorySectionProps) {
     >
       <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#5ED3D5]/20 pb-6 lg:flex-row lg:items-center">
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-          Filter Divisi · {filteredMembers.length} Anggota
+          {t.team.filterLabel} · {filteredMembers.length} {t.team.memberUnit}
         </div>
 
         <div className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/75 p-1.5 sm:flex-wrap">

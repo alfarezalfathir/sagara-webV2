@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
 import { FleetLedgerSection } from "@/components/sections/FleetLedgerSection";
-import { FALLBACK_VEHICLES } from "@/lib/fallback-data";
-import { fetchVehicles } from "@/lib/supabase/data";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { fetchVehicles, getCachedVehicles } from "@/lib/supabase/data";
 import type { Vehicle } from "@/lib/types";
 
 export default function GarageFleetPage() {
-  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
+  const { t } = useLanguage();
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => getCachedVehicles());
 
   useEffect(() => {
     let active = true;
@@ -27,21 +28,21 @@ export default function GarageFleetPage() {
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Garage — Arsip Wahana ROV"
-        titleLead="Armada"
-        titleItalic="Wahana ROV"
-        description="Catatan teknis tiap generasi wahana bawah air Tim ROV Sagara Itenas Bandung beserta rating kedalaman, konfigurasi propulsi, dan dimensi."
+        eyebrow={t.garage.fleet.eyebrow}
+        titleLead={t.garage.fleet.titleLead}
+        titleItalic={t.garage.fleet.titleItalic}
+        description={t.garage.fleet.description}
         metaLeft={{
-          label: "Total Armada",
-          value: `${vehicles.length} Unit Tercatat`,
+          label: t.garage.fleet.metaLeftLabel,
+          value: `${vehicles.length} ${t.garage.fleet.metaLeftSuffix}`,
         }}
         metaCenter={{
-          label: "Rating Kedalaman Utama",
+          label: t.garage.fleet.metaCenterLabel,
           value: activeUnit?.depthRating ?? "100M",
         }}
         scrollAnchor={{
-          label: "Spesifikasi Teknis",
-          action: "Gulir ke Daftar Wahana",
+          label: t.garage.fleet.scrollLabel,
+          action: t.garage.fleet.scrollAction,
           href: "#fleet-index",
         }}
       />

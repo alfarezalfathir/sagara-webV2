@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { Vehicle } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -28,6 +29,7 @@ function statusPillStyle(status: string): string {
 }
 
 export function FleetLedgerSection({ vehicles }: FleetLedgerSectionProps) {
+  const { t } = useLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
   const depthBarRef = useRef<HTMLDivElement>(null);
   const [expandedVehicleId, setExpandedVehicleId] = useState<string>(
@@ -88,8 +90,10 @@ export function FleetLedgerSection({ vehicles }: FleetLedgerSectionProps) {
       className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12"
     >
       <div className="mb-8 flex items-center justify-between border-b border-[#5ED3D5]/20 pb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-        <span>Daftar Generasi Wahana</span>
-        <span className="text-[#7CAFDF]">{vehicles.length} Unit</span>
+        <span>{t.garage.fleet.ledgerHeading}</span>
+        <span className="text-[#7CAFDF]">
+          {vehicles.length} {t.garage.fleet.unitSuffix}
+        </span>
       </div>
 
       {/* Hydrostatic Depth-Column Wrapper */}
@@ -173,7 +177,7 @@ export function FleetLedgerSection({ vehicles }: FleetLedgerSectionProps) {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6">
                           <div>
                             <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
-                              Bobot
+                              {t.garage.fleet.weightLabel}
                             </div>
                             <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.weight}
@@ -181,7 +185,7 @@ export function FleetLedgerSection({ vehicles }: FleetLedgerSectionProps) {
                           </div>
                           <div>
                             <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
-                              Propulsi
+                              {t.garage.fleet.propulsionLabel}
                             </div>
                             <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.thrusters}
@@ -189,7 +193,7 @@ export function FleetLedgerSection({ vehicles }: FleetLedgerSectionProps) {
                           </div>
                           <div>
                             <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6CA1B4]">
-                              Dimensi
+                              {t.garage.fleet.dimensionsLabel}
                             </div>
                             <div className="mt-1 font-mono text-sm font-medium text-[#EAF4F8]">
                               {vehicle.dimensions}

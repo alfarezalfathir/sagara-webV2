@@ -15,8 +15,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
-import { FALLBACK_GALLERY_POSTS } from "@/lib/fallback-data";
-import { fetchGalleryPosts } from "@/lib/supabase/data";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { fetchGalleryPosts, getCachedGalleryPosts } from "@/lib/supabase/data";
 import type { GalleryPost } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,36 +24,15 @@ gsap.registerPlugin(ScrollTrigger);
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const MISSION_TRACKS = [
-  {
-    code: "01",
-    tag: "Competition",
-    title: "Misi Kompetisi & Arena",
-    desc: "Partisipasi riset robotika bawah air nasional dengan skenario inspeksi pipa, pengenalan objek, dan manipulasi lengan ROV.",
-    category: "Competition",
-  },
-  {
-    code: "02",
-    tag: "Pool Test",
-    title: "Pool Test & Kalibrasi 6-DOF",
-    desc: "Uji kestabilan PID roll-pitch-yaw, ketahanan tekanan seal kedap air, serta penyetelan daya dorong enam thruster.",
-    category: "Pool Test",
-  },
-  {
-    code: "03",
-    tag: "Fabrication",
-    title: "Fabrikasi & Pengembangan",
-    desc: "Proses pemesinan rangka aluminium anodized, pencetakan 3D housing sensor, serta integrasi PCB dan kamera optik.",
-    category: "Fabrication",
-  },
-];
-
 function ActivitiesContent() {
+  const { t } = useLanguage();
   const archiveRef = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category") ?? "All";
 
-  const [posts, setPosts] = useState<GalleryPost[]>(FALLBACK_GALLERY_POSTS);
+  const [posts, setPosts] = useState<GalleryPost[]>(() =>
+    getCachedGalleryPosts()
+  );
   const [categoryOverride, setCategoryOverride] = useState<{
     param: string;
     value: string;
@@ -181,21 +160,23 @@ function ActivitiesContent() {
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Activities — Arsip & Dokumentasi"
-        titleLead="Aktivitas &"
-        titleItalic="Galeri Misi"
-        description="Dokumentasi riset, pengujian kolam, kompetisi robotika bawah air, dan rekayasa perangkat keras Tim ROV Sagara Itenas Bandung."
+        eyebrow={t.activities.opening.eyebrow}
+        titleLead={t.activities.opening.titleLead}
+        titleItalic={t.activities.opening.titleItalic}
+        description={t.activities.opening.description}
         metaLeft={{
-          label: "Total Arsip",
-          value: `${String(posts.length).padStart(2, "0")} Dokumentasi`,
+          label: t.activities.opening.metaLeftLabel,
+          value: `${String(posts.length).padStart(2, "0")} ${
+            t.activities.opening.metaLeftSuffix
+          }`,
         }}
         metaCenter={{
-          label: "Fokus Kegiatan",
-          value: "Kompetisi, Pool Test & Fabrikasi",
+          label: t.activities.opening.metaCenterLabel,
+          value: t.activities.opening.metaCenterValue,
         }}
         scrollAnchor={{
-          label: "Arsip Foto",
-          action: "Gulir ke Galeri Kegiatan",
+          label: t.activities.opening.scrollLabel,
+          action: t.activities.opening.scrollAction,
           href: "#activities-archive",
         }}
       />
@@ -212,7 +193,7 @@ function ActivitiesContent() {
 
           {/* Program & Mission Tracks */}
           <div className="grid divide-y divide-white/15 border-b border-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
-            {MISSION_TRACKS.map((track) => (
+            {t.activities.tracks.map((track) => (
               <button
                 key={track.tag}
                 type="button"
@@ -276,7 +257,7 @@ function ActivitiesContent() {
             </div>
 
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7CAFDF]">
-              {filteredPosts.length} Dokumentasi
+              {filteredPosts.length} {t.activities.docUnit}
             </span>
           </div>
 
@@ -284,8 +265,7 @@ function ActivitiesContent() {
           {filteredPosts.length === 0 ? (
             <div className="border border-white/15 bg-[#04182B]/60 p-10 text-center">
               <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#7CAFDF]">
-                Belum ada dokumentasi untuk kategori &quot;{activeCategory}
-                &quot;.
+                {t.activities.emptyPrefix} &quot;{activeCategory}&quot;.
               </p>
               <button
                 type="button"
@@ -294,7 +274,7 @@ function ActivitiesContent() {
                 }
                 className="mt-4 border border-[#5ED3D5]/35 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5ED3D5] hover:bg-[#5ED3D5] hover:text-[#030C16]"
               >
-                Tampilkan Semua
+                {t.activities.showAll}
               </button>
             </div>
           ) : (
@@ -370,7 +350,7 @@ function ActivitiesContent() {
                   type="button"
                   onClick={() => setSelectedPost(null)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#5ED3D5]/25 text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
-                  aria-label="Tutup lightbox"
+                  aria-label={t.activities.closeLightbox}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -403,15 +383,18 @@ function ActivitiesContent() {
   );
 }
 
+function ActivitiesFallback() {
+  const { t } = useLanguage();
+  return (
+    <div className="flex min-h-[70vh] items-center justify-center pt-28 font-mono text-xs uppercase tracking-[0.2em] text-[#5ED3D5]">
+      {t.activities.loading}
+    </div>
+  );
+}
+
 export default function ActivitiesPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[70vh] items-center justify-center pt-28 font-mono text-xs uppercase tracking-[0.2em] text-[#5ED3D5]">
-          Memuat arsip aktivitas...
-        </div>
-      }
-    >
+    <Suspense fallback={<ActivitiesFallback />}>
       <ActivitiesContent />
     </Suspense>
   );

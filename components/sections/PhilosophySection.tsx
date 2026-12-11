@@ -5,6 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,51 +21,9 @@ const SAGARA_PALETTE = [
   { name: "Soft Blue", hex: "#7CAFDF", lightText: false },
 ];
 
-const THREE_PILLARS = [
-  {
-    num: "01",
-    title: "Kedalaman",
-    desc: "Menyelami ilmu tanpa batas hingga ke akar paling dalam.",
-  },
-  {
-    num: "02",
-    title: "Solidaritas",
-    desc: "Bergerak bersama seperti arus yang satu arah, tak terpecah.",
-  },
-  {
-    num: "03",
-    title: "Inovasi",
-    desc: "Menciptakan solusi teknologi baru yang belum terpetakan.",
-  },
-];
-
-const MISSIONS = [
-  "Mengembangkan teknologi ROV yang handal, inovatif, dan kompetitif berbasis riset ilmiah.",
-  "Membangun sumber daya manusia yang kompeten, berkarakter, dan berorientasi pada semangat kelautan.",
-  "Berkontribusi nyata bagi perkembangan ilmu pengetahuan, teknologi, dan kebanggaan bangsa Indonesia.",
-  "Menjalin kolaborasi aktif dengan institusi, industri, dan komunitas teknologi kelautan.",
-];
-
-const CORE_VALUES = [
-  {
-    label: "Kejujuran",
-    detail: "Bekerja dengan integritas dalam setiap proses rekayasa dan kompetisi.",
-  },
-  {
-    label: "Keberanian",
-    detail: "Berani menghadapi tantangan teknis yang kompleks dan tak terduga.",
-  },
-  {
-    label: "Ketekunan",
-    detail: "Pantang menyerah dalam proses iterasi, pengujian, dan penyempurnaan.",
-  },
-  {
-    label: "Kebersamaan",
-    detail: "Menghargai setiap kontribusi, karena ROV sejati lahir dari tangan banyak orang.",
-  },
-];
-
 export function PhilosophySection() {
+  const { t } = useLanguage();
+  const p = t.about.philosophy;
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -136,36 +95,33 @@ export function PhilosophySection() {
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-gradient-to-b from-[#04182B] to-[#031222] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
-                Asal Nama &amp; Palet Resmi
+                {p.originEyebrow}
               </div>
               <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#EAF4F8] sm:mt-4 sm:text-5xl lg:text-6xl">
-                “Segara” —{" "}
+                {p.originTitleLead}{" "}
                 <span className="font-serif font-normal italic text-[#5ED3D5]">
-                  Samudra Pengetahuan
+                  {p.originTitleItalic}
                 </span>
               </h2>
               <p className="mt-3 max-w-xl text-xs leading-relaxed text-[#CFE6F1]/85 sm:mt-5 sm:text-base">
-                Berasal dari bahasa Jawa Kuno yang bermakna lautan luas. Seperti
-                samudra yang selalu mengalir, beradaptasi, dan mencipta, Tim ROV
-                Sagara Itenas hadir untuk menjelajahi batas-batas rekayasa
-                robotika bawah air dan teknologi kelautan.
+                {p.originBody}
               </p>
 
               <div className="mt-8 hidden gap-6 border-t border-[#5ED3D5]/15 pt-5 sm:grid sm:grid-cols-2">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF]">
-                    Etimologi
+                    {p.etymologyLabel}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#CFE6F1]/80 sm:text-sm">
-                    Segara — Bahasa Jawa Kuno, bermakna lautan luas.
+                    {p.etymologyValue}
                   </p>
                 </div>
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF]">
-                    Karakter Tim
+                    {p.characterLabel}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#CFE6F1]/80 sm:text-sm">
-                    Adaptif, terukur, dan kolaboratif di lingkungan ekstrem.
+                    {p.characterValue}
                   </p>
                 </div>
               </div>
@@ -174,7 +130,7 @@ export function PhilosophySection() {
             {/* Official 6-Color Architectural Stripes */}
             <div className="mt-4 border-t border-[#5ED3D5]/20 pt-3 sm:mt-10 sm:pt-6">
               <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:mb-3">
-                Palet Warna Sagara
+                {p.paletteLabel}
               </div>
               <div className="grid grid-cols-2 gap-0 border border-[#5ED3D5]/25 sm:grid-cols-3 lg:grid-cols-6">
                 {SAGARA_PALETTE.map((swatch) => (
@@ -200,8 +156,8 @@ export function PhilosophySection() {
 
           <div className="relative flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-              <span>Simbol Penyu Laut</span>
-              <span>Geometris</span>
+              <span>{p.turtleLabel}</span>
+              <span>{p.turtleTag}</span>
             </div>
 
             <div className="relative my-4 flex items-center justify-center sm:my-10">
@@ -215,9 +171,7 @@ export function PhilosophySection() {
             </div>
 
             <p className="border-t border-[#5ED3D5]/20 pt-4 text-xs leading-relaxed text-[#EAF4F8]/85 sm:pt-5 sm:text-sm">
-              Penyu laut adalah navigator alami samudra berpresisi tinggi —
-              dipadukan dengan garis sirkuit PCB dan roda gigi teknik sebagai
-              simbol ketangguhan rekayasa ITENAS Bandung.
+              {p.turtleDesc}
             </p>
           </div>
         </article>
@@ -225,12 +179,12 @@ export function PhilosophySection() {
         {/* SPREAD 02: Full-Bleed Teal-to-Ocean Architectural Triptych (Tiga Pilar) */}
         <article className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-gradient-to-br from-[#329290] via-[#084E81] to-[#04233C] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:px-16 lg:pt-24 lg:pb-14">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAF4F8]/20 pb-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:pb-4 sm:text-[11px]">
-            <span className="text-[#5ED3D5]">Tiga Pilar Filosofi</span>
+            <span className="text-[#5ED3D5]">{p.pillarsLabel}</span>
             <span>Sagara Itenas Bandung</span>
           </div>
 
           <div className="my-auto grid divide-y divide-[#EAF4F8]/20 py-2 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-8">
-            {THREE_PILLARS.map((pillar) => (
+            {p.pillars.map((pillar) => (
               <div
                 key={pillar.num}
                 className="group flex flex-col justify-between py-2.5 md:px-8 md:py-4 first:md:pl-0 last:md:pr-0"
@@ -251,7 +205,7 @@ export function PhilosophySection() {
           </div>
 
           <div className="border-t border-[#EAF4F8]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:pt-4">
-            Melampaui Batas, Menembus Kedalaman
+            {p.pillarsFooter}
           </div>
         </article>
 
@@ -259,13 +213,11 @@ export function PhilosophySection() {
         <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#031426]/92 px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
-              Visi Tim Sagara
+              {p.visionLabel}
             </div>
 
             <blockquote className="my-4 font-serif text-2xl italic leading-snug text-[#EAF4F8] sm:my-8 sm:text-4xl lg:text-5xl">
-              “Menjadi tim ROV terdepan yang membawa nama ITENAS ke panggung
-              nasional dan internasional, dengan semangat eksplorasi tanpa batas
-              dan inovasi yang berpijak pada kearifan lokal.”
+              {p.visionQuote}
             </blockquote>
 
             <div className="border-t border-[#5ED3D5]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF] sm:pt-4">
@@ -275,11 +227,11 @@ export function PhilosophySection() {
 
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#0A3A63] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#EAF4F8]/80 sm:text-[11px]">
-              Empat Nilai Inti
+              {p.coreValuesLabel}
             </div>
 
             <div className="my-auto divide-y divide-[#EAF4F8]/20 border-y border-[#EAF4F8]/20">
-              {CORE_VALUES.map((val, idx) => (
+              {p.coreValues.map((val, idx) => (
                 <div key={val.label} className="py-2.5 sm:py-5">
                   <div className="flex items-center justify-between">
                     <span className="font-display text-base font-bold text-[#EAF4F8] sm:text-xl">
@@ -297,7 +249,7 @@ export function PhilosophySection() {
             </div>
 
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-              INTEGRITAS REKAYASA MARITIM
+              {p.coreValuesFooter}
             </div>
           </div>
         </article>
@@ -306,11 +258,11 @@ export function PhilosophySection() {
         <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:bg-[#084E81] lg:text-[#EAF4F8]">
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-6 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
-              Empat Misi Strategis
+              {p.missionsLabel}
             </div>
 
             <div className="my-auto divide-y divide-[#5ED3D5]/20 border-y border-[#5ED3D5]/20 py-1 sm:py-2">
-              {MISSIONS.map((misi, idx) => (
+              {p.missions.map((misi, idx) => (
                 <div key={idx} className="flex items-start gap-3.5 py-2.5 sm:gap-5 sm:py-5">
                   <span className="font-mono text-xs font-semibold text-[#FF5A1F]">
                     0{idx + 1}
@@ -333,7 +285,7 @@ export function PhilosophySection() {
           >
             <Image
               src="/images/rov-mission-depth.jpg"
-              alt="ROV Sagara Itenas menyelam di kedalaman laut"
+              alt="ROV Sagara Itenas"
               fill
               unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -343,7 +295,7 @@ export function PhilosophySection() {
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-2 sm:bottom-8 sm:left-8 sm:right-8">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                  Operasi Lapangan
+                  {p.fieldOpsLabel}
                 </div>
                 <div className="mt-1 font-display text-2xl font-bold text-[#EAF4F8]">
                   SAGARA MK-II
@@ -359,8 +311,8 @@ export function PhilosophySection() {
 
       {/* Fixed Monograph Progress Hairline Bar on Mobile & Desktop (Bottom) */}
       <div className="pointer-events-none relative z-20 flex w-full items-center justify-between border-t border-[#5ED3D5]/20 bg-[#030C16]/90 px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#5ED3D5] sm:px-10 sm:py-3 sm:text-[10px] sm:tracking-[0.22em]">
-        <span className="hidden sm:inline">Filosofi Sagara</span>
-        <span className="sm:hidden">Filosofi</span>
+        <span className="hidden sm:inline">{p.progressFullLabel}</span>
+        <span className="sm:hidden">{p.progressShortLabel}</span>
         <div className="mx-4 h-[2px] flex-1 overflow-hidden bg-[#084E81]/45 sm:mx-8">
           <div
             ref={progressBarRef}

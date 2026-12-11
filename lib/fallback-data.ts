@@ -1,4 +1,10 @@
-import type { HeroContent, Vehicle, TeamMember, GalleryPost } from "./types";
+import type {
+  GalleryPost,
+  HeroContent,
+  Sponsor,
+  TeamMember,
+  Vehicle,
+} from "./types";
 
 export const DEFAULT_HERO_CONTENT: HeroContent = {
   badge: "TIM ROV ITENAS BANDUNG · ROBOTIKA BAWAH AIR",
@@ -155,5 +161,32 @@ export const FALLBACK_GALLERY_POSTS: GalleryPost[] = [
       "Kolaborasi lintas jurusan Teknik Mesin, Teknik Elektro, dan Informatika Institut Teknologi Nasional Bandung.",
     imageUrl: "/images/gallery-team.svg",
     createdAt: "2025-06-03T09:00:00Z",
+  },
+];
+
+export const FALLBACK_SPONSORS: Sponsor[] = [
+  {
+    id: "spn-itenas",
+    name: "ITENAS BANDUNG",
+    tier: "Institutional",
+    role: "Home Institution",
+    websiteUrl: "/about",
+    displayOrder: 1,
+  },
+  {
+    id: "spn-robotics-lab",
+    name: "ROBOTICS & AUTOMATION LAB",
+    tier: "Main Partner",
+    role: "Research Facility",
+    websiteUrl: "/garage",
+    displayOrder: 2,
+  },
+  {
+    id: "spn-marine-network",
+    name: "MARINE RESEARCH NETWORK",
+    tier: "Technology Partner",
+    role: "Technology Collaboration",
+    websiteUrl: "/activities",
+    displayOrder: 3,
   },
 ];

@@ -6,8 +6,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
-import { FALLBACK_VEHICLES } from "@/lib/fallback-data";
-import { fetchVehicles } from "@/lib/supabase/data";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { fetchVehicles, getCachedVehicles } from "@/lib/supabase/data";
 import type { Vehicle } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,32 +15,12 @@ gsap.registerPlugin(ScrollTrigger);
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const ENGINEERING_STAGES = [
-  {
-    code: "01",
-    title: "Hidrodinamika & Lambung",
-    detail:
-      "Desain twin buoyancy pontoons, rangka aluminium anodize, dan distribusi ballast netral untuk stabilitas di kedalaman.",
-  },
-  {
-    code: "02",
-    title: "Propulsi & Kendali 6-DOF",
-    detail:
-      "Konfigurasi enam thruster vektor BLDC dengan kendali PID tertutup guna menahan orientasi roll, pitch, dan yaw.",
-  },
-  {
-    code: "03",
-    title: "Visi & Intervensi Misi",
-    detail:
-      "Kubah optik akrilik sentral, komunikasi tether latensi rendah, serta lengan manipulator presisi di haluan.",
-  },
-];
-
 export default function GaragePage() {
+  const { t } = useLanguage();
   const dockRef = useRef<HTMLDivElement>(null);
   const leftChamberRef = useRef<HTMLDivElement>(null);
   const rightChamberRef = useRef<HTMLDivElement>(null);
-  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => getCachedVehicles());
 
   useEffect(() => {
     let active = true;
@@ -164,21 +144,21 @@ export default function GaragePage() {
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Garage — Pusat Rekayasa ROV"
-        titleLead="Laboratorium &"
-        titleItalic="Armada ROV"
-        description="Pusat perancangan mekanik, sistem kendali 6-DOF, dan arsip wahana bawah air yang dikembangkan Tim Sagara Itenas Bandung."
+        eyebrow={t.garage.opening.eyebrow}
+        titleLead={t.garage.opening.titleLead}
+        titleItalic={t.garage.opening.titleItalic}
+        description={t.garage.opening.description}
         metaLeft={{
-          label: "Unit Aktif",
+          label: t.garage.opening.metaLeftLabel,
           value: activeUnit?.name ?? "SAGARA MK-II",
         }}
         metaCenter={{
-          label: "Propulsi",
+          label: t.garage.opening.metaCenterLabel,
           value: activeUnit?.thrusters ?? "6x Vectored BLDC",
         }}
         scrollAnchor={{
-          label: "Eksplorasi Ruang",
-          action: "Gulir untuk Membuka Dock",
+          label: t.garage.opening.scrollLabel,
+          action: t.garage.opening.scrollAction,
           href: "#garage-dock",
         }}
       />
@@ -199,23 +179,22 @@ export default function GaragePage() {
               >
                 <div>
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                    <span>01 / Visualisasi Interaktif</span>
+                    <span>{t.garage.dock.card1Tag}</span>
                     <span>3D WebGL</span>
                   </div>
                   <h2 className="mt-6 font-display text-3xl font-bold text-[#EAF4F8] transition-colors group-hover:text-[#5ED3D5] sm:text-4xl">
-                    3D ROV{" "}
+                    {t.garage.dock.card1TitleLead}{" "}
                     <span className="font-serif font-normal italic text-[#5ED3D5]">
-                      Digital Twin
+                      {t.garage.dock.card1TitleItalic}
                     </span>
                   </h2>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-[#CFE6F1]/80">
-                    Putar model 3D twin-pontoon ROV Sagara secara langsung, uji
-                    thruster boost, dan lihat detail kubah optik hingga manipulator.
+                    {t.garage.dock.card1Desc}
                   </p>
                 </div>
 
                 <div className="mt-10 flex items-center justify-between border-t border-white/12 pt-5 font-mono text-xs uppercase tracking-[0.16em] text-[#5ED3D5]">
-                  <span>Buka Model 3D</span>
+                  <span>{t.garage.dock.card1Cta}</span>
                   <ArrowUpRight className="h-4 w-4 text-[#FF5A1F] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </div>
               </Link>
@@ -229,17 +208,19 @@ export default function GaragePage() {
               >
                 <div>
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#7CAFDF]">
-                    <span>02 / Arsip Spesifikasi</span>
-                    <span>{vehicles.length} Unit</span>
+                    <span>{t.garage.dock.card2Tag}</span>
+                    <span>
+                      {vehicles.length} {t.garage.dock.card2UnitSuffix}
+                    </span>
                   </div>
                   <h2 className="mt-6 font-display text-3xl font-bold text-[#EAF4F8] transition-colors group-hover:text-[#7CAFDF] sm:text-4xl">
-                    Armada{" "}
+                    {t.garage.dock.card2TitleLead}{" "}
                     <span className="font-serif font-normal italic text-[#7CAFDF]">
-                      Wahana ROV
+                      {t.garage.dock.card2TitleItalic}
                     </span>
                   </h2>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-[#CFE6F1]/80">
-                    Spesifikasi teknis tiap generasi wahana termasuk{" "}
+                    {t.garage.dock.card2DescPrefix}{" "}
                     <span className="font-semibold text-[#EAF4F8]">
                       {activeUnit?.name ?? "SAGARA MK-II"}
                     </span>{" "}
@@ -249,7 +230,7 @@ export default function GaragePage() {
                 </div>
 
                 <div className="mt-10 flex items-center justify-between border-t border-white/12 pt-5 font-mono text-xs uppercase tracking-[0.16em] text-[#7CAFDF]">
-                  <span>Lihat Daftar Armada</span>
+                  <span>{t.garage.dock.card2Cta}</span>
                   <ArrowUpRight className="h-4 w-4 text-[#FF5A1F] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </div>
               </Link>
@@ -259,15 +240,15 @@ export default function GaragePage() {
           {/* Scroll-Scrubbed Ballast Current Flow */}
           <div className="mt-20">
             <div className="mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-              <span>Alur Riset &amp; Integrasi Wahana</span>
-              <span>3 Tahap</span>
+              <span>{t.garage.dock.pipelineLabel}</span>
+              <span>{t.garage.dock.pipelineStageCount}</span>
             </div>
             <div className="h-[2px] w-full overflow-hidden bg-[#5ED3D5]/15">
               <div className="ballast-flow-bar h-full w-full bg-gradient-to-r from-[#5ED3D5] via-[#329290] to-[#FF5A1F]" />
             </div>
 
             <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {ENGINEERING_STAGES.map((stage) => (
+              {t.garage.dock.stages.map((stage) => (
                 <div key={stage.code} className="engineering-stage">
                   <div className="font-mono text-xs text-[#FF5A1F]">
                     {stage.code}

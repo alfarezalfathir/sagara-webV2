@@ -78,3 +78,43 @@ export type VehicleInput = Omit<Vehicle, "id">;
 
 export type TeamMemberInput = Omit<TeamMember, "id">;
 
+export interface Sponsor {
+  id: string;
+  name: string;
+  tier: string;
+  role: string;
+  websiteUrl?: string;
+  logoUrl?: string;
+  storagePath?: string;
+  displayOrder: number;
+  createdAt?: string;
+}
+
+export interface SponsorInput {
+  name: string;
+  tier: string;
+  role: string;
+  websiteUrl?: string;
+  logoUrl?: string;
+  displayOrder?: number;
+  logoFile?: File | null;
+  removeLogo?: boolean;
+}
+
+export interface ContactMessage {
+  id: string;
+  topic: string;
+  name: string;
+  email: string;
+  message: string;
+  isRead: boolean;
+  createdAt?: string;
+}
+
+export interface ContactMessageInput {
+  topic: string;
+  name: string;
+  email: string;
+  message: string;
+}
+

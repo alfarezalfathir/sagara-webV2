@@ -1,63 +1,39 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { fetchSponsors, getCachedSponsors } from "@/lib/supabase/data";
+import type { Sponsor } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const PARTNERSHIP_TIERS = [
-  {
-    code: "01",
-    tier: "Main Partner",
-    tag: "Riset & Propulsi",
-    focus: "Dukungan riset utama, fabrikasi rangka, dan komponen propulsi",
-    benefits: [
-      "Penempatan logo utama pada bodi pontoon ROV Sagara MK-II dan seragam tim",
-      "Akses dokumentasi uji coba, demo langsung, serta showcase di kampus",
-      "Kolaborasi riset teknis atau proyek terapan bersama mahasiswa ITENAS",
-    ],
-  },
-  {
-    code: "02",
-    tier: "Technology Partner",
-    tag: "Elektronika & Sensor",
-    focus: "Dukungan elektronika kontrol, sensor bawah air, dan komputasi",
-    benefits: [
-      "Penempatan logo pada media publikasi digital dan profil wahana ROV",
-      "Kredit mitra teknologi pada presentasi kompetisi dan dokumentasi misi",
-      "Laporan perkembangan riset serta hasil pengujian berkala setiap musim",
-    ],
-  },
-  {
-    code: "03",
-    tier: "Supporting Partner",
-    tag: "Operasional & Logistik",
-    focus: "Dukungan operasional bengkel, material, dan kebutuhan kompetisi",
-    benefits: [
-      "Apresiasi resmi di website Sagara Itenas dan kanal media sosial tim",
-      "Penyebutan mitra pendukung pada kegiatan pameran dan edukasi publik",
-      "Undangan menghadiri sesi uji coba kolam dan peluncuran unit baru",
-    ],
-  },
-];
-
-const PARTNER_SLOTS = [
-  "ITENAS BANDUNG",
-  "ROBOTICS & AUTOMATION LAB",
-  "MARINE INNOVATION PARTNER",
-  "PARTNER SLOT TERBUKA",
-];
+const IMPACT_BAR_COLORS = ["bg-[#5ED3D5]", "bg-[#329290]", "bg-[#FF5A1F]"];
 
 export default function SponsorPage() {
+  const { t } = useLanguage();
   const tiersWrapRef = useRef<HTMLDivElement>(null);
   const ghostCurrentRef = useRef<HTMLDivElement>(null);
+  const [sponsors, setSponsors] = useState<Sponsor[]>(() => getCachedSponsors());
+
+  useEffect(() => {
+    let active = true;
+    void fetchSponsors().then((res) => {
+      if (!active) return;
+      setSponsors(res.sponsors);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const wrap = tiersWrapRef.current;
@@ -128,21 +104,21 @@ export default function SponsorPage() {
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Sponsor & Kemitraan"
-        titleLead="Bermitra Bersama"
-        titleItalic="Sagara Itenas"
-        description="Dorong lahirnya inovasi wahana bawah air karya mahasiswa Indonesia. Setiap dukungan mempercepat pengembangan teknologi ROV 6-DOF, sensor kelautan, dan kesiapan kompetisi nasional."
+        eyebrow={t.sponsor.opening.eyebrow}
+        titleLead={t.sponsor.opening.titleLead}
+        titleItalic={t.sponsor.opening.titleItalic}
+        description={t.sponsor.opening.description}
         metaLeft={{
-          label: "Target Operasi",
-          value: "100m Depth Rating ROV",
+          label: t.sponsor.opening.metaLeftLabel,
+          value: t.sponsor.opening.metaLeftValue,
         }}
         metaCenter={{
-          label: "Skema Kerjasama",
-          value: "Dana Riset & In-Kind Hardware",
+          label: t.sponsor.opening.metaCenterLabel,
+          value: t.sponsor.opening.metaCenterValue,
         }}
         scrollAnchor={{
-          label: "Skema Kemitraan",
-          action: "Gulir untuk Melihat Tingkatan",
+          label: t.sponsor.opening.scrollLabel,
+          action: t.sponsor.opening.scrollAction,
           href: "#sponsor-tiers",
         }}
       />
@@ -155,47 +131,34 @@ export default function SponsorPage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           {/* Impact Strip with Sequential Water-Fill Bars */}
           <div className="grid divide-y divide-white/15 border-b border-white/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="pb-6 sm:pr-6">
-              <div className="impact-fill-bar mb-4 h-[2px] w-full bg-[#5ED3D5]" />
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                Target Operasi
+            {t.sponsor.impacts.map((impact, idx) => (
+              <div
+                key={impact.label}
+                className={
+                  idx === 0
+                    ? "pb-6 sm:pr-6"
+                    : idx === 1
+                      ? "py-6 sm:px-6 sm:pt-0"
+                      : "pt-6 sm:pl-6 sm:pt-0 sm:pb-6"
+                }
+              >
+                <div
+                  className={`impact-fill-bar mb-4 h-[2px] w-full ${IMPACT_BAR_COLORS[idx]}`}
+                />
+                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
+                  {impact.label}
+                </div>
+                <div className="mt-2 font-display text-3xl font-bold text-[#EAF4F8]">
+                  {impact.value}
+                </div>
+                <p className="mt-1 text-xs text-[#9BC2D6]">{impact.desc}</p>
               </div>
-              <div className="mt-2 font-display text-3xl font-bold text-[#EAF4F8]">
-                100m Depth
-              </div>
-              <p className="mt-1 text-xs text-[#9BC2D6]">
-                Ketahanan tekanan desain lambung dan kubah optik.
-              </p>
-            </div>
-            <div className="py-6 sm:px-6 sm:pt-0">
-              <div className="impact-fill-bar mb-4 h-[2px] w-full bg-[#329290]" />
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                Kolaborasi Prodi
-              </div>
-              <div className="mt-2 font-display text-3xl font-bold text-[#EAF4F8]">
-                Lintas Disiplin
-              </div>
-              <p className="mt-1 text-xs text-[#9BC2D6]">
-                Teknik Mesin, Teknik Elektro, dan Informatika ITENAS Bandung.
-              </p>
-            </div>
-            <div className="pt-6 sm:pl-6 sm:pt-0 sm:pb-6">
-              <div className="impact-fill-bar mb-4 h-[2px] w-full bg-[#FF5A1F]" />
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                Skema Kerjasama
-              </div>
-              <div className="mt-2 font-display text-3xl font-bold text-[#EAF4F8]">
-                Dana &amp; In-Kind
-              </div>
-              <p className="mt-1 text-xs text-[#9BC2D6]">
-                Terbuka untuk pendanaan riset maupun dukungan komponen hardware.
-              </p>
-            </div>
+            ))}
           </div>
 
           {/* Ocean Depth-Strata Partnership Tiers */}
           <div className="mt-16 divide-y divide-white/15 border-y border-white/15">
-            {PARTNERSHIP_TIERS.map((item) => (
+            {t.sponsor.tiers.map((item) => (
               <div
                 key={item.code}
                 className="depth-tier-row grid gap-6 py-8 lg:grid-cols-12 lg:items-start"
@@ -244,30 +207,103 @@ export default function SponsorPage() {
                   willChange: "transform",
                 }}
               >
-                KEMITRAAN · SAGARA ITENAS · 2026
+                PARTNERSHIP · SAGARA ITENAS · 2026
               </div>
             </div>
 
             <div className="mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-              Dukungan &amp; Mitra
+              {t.sponsor.partnerWallLabel}
             </div>
-            <div className="grid divide-y divide-white/15 border border-white/15 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-              {PARTNER_SLOTS.map((slot, idx) => (
-                <div
-                  key={slot}
-                  className="flex h-28 items-center justify-center bg-[#041423]/60 px-4 text-center"
-                >
-                  <span
-                    className={`font-mono text-xs tracking-[0.14em] ${
-                      idx === PARTNER_SLOTS.length - 1
-                        ? "text-[#FF5A1F]"
-                        : "text-[#EAF4F8]/85"
-                    }`}
-                  >
-                    {slot}
-                  </span>
-                </div>
-              ))}
+            <div className="grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+              {sponsors.map((sponsor) => {
+                const href = sponsor.websiteUrl?.trim();
+                const isExternal = href ? /^https?:\/\//i.test(href) : false;
+
+                const tileInner = (
+                  <div className="flex h-full flex-col items-center justify-between gap-2 text-center">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#5ED3D5]">
+                      {sponsor.tier}
+                    </span>
+
+                    {sponsor.logoUrl ? (
+                      <div className="relative h-12 w-full max-w-[160px]">
+                        <Image
+                          src={sponsor.logoUrl}
+                          alt={sponsor.name}
+                          fill
+                          unoptimized
+                          sizes="160px"
+                          className="object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    ) : (
+                      <span className="font-display text-base font-bold tracking-wide text-[#EAF4F8] transition-colors group-hover:text-[#5ED3D5]">
+                        {sponsor.name}
+                      </span>
+                    )}
+
+                    <span className="flex items-center gap-1 font-mono text-[10px] tracking-[0.12em] text-[#9BC2D6]">
+                      <span className="truncate max-w-[180px]">
+                        {sponsor.logoUrl ? sponsor.name : sponsor.role || t.sponsor.visitWebsite}
+                      </span>
+                      {href && (
+                        <ArrowUpRight className="h-3 w-3 shrink-0 text-[#5ED3D5]" />
+                      )}
+                    </span>
+                  </div>
+                );
+
+                const tileClass =
+                  "group flex min-h-32 flex-col justify-center bg-[#041423] p-5 transition-colors hover:bg-[#084E81]/35";
+
+                if (href && isExternal) {
+                  return (
+                    <a
+                      key={sponsor.id}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="VISIT"
+                      className={tileClass}
+                    >
+                      {tileInner}
+                    </a>
+                  );
+                }
+
+                if (href && href.startsWith("/")) {
+                  return (
+                    <Link
+                      key={sponsor.id}
+                      href={href}
+                      data-cursor="OPEN"
+                      className={tileClass}
+                    >
+                      {tileInner}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div key={sponsor.id} className={tileClass}>
+                    {tileInner}
+                  </div>
+                );
+              })}
+
+              <Link
+                href="/contact?topic=Sponsorship"
+                data-cursor="PARTNER"
+                className="group flex min-h-32 flex-col items-center justify-center gap-2 bg-[#041423] p-5 text-center transition-colors hover:bg-[#084E81]/35"
+              >
+                <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#FF5A1F]">
+                  {t.sponsor.openSlotLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFE6F1]/80 group-hover:text-[#EAF4F8]">
+                  <span>{t.sponsor.openSlotCta}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#FF5A1F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </Link>
             </div>
           </div>
 
@@ -275,10 +311,10 @@ export default function SponsorPage() {
           <div className="mt-16 flex flex-col items-start justify-between gap-5 border-t border-white/15 pt-10 sm:flex-row sm:items-center">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                Proposal Kemitraan
+                {t.sponsor.ctaEyebrow}
               </div>
               <h3 className="mt-1 font-display text-2xl font-bold text-[#EAF4F8] sm:text-3xl">
-                Tertarik menjadi mitra resmi Sagara ITENAS?
+                {t.sponsor.ctaTitle}
               </h3>
             </div>
             <Link
@@ -286,7 +322,7 @@ export default function SponsorPage() {
               data-cursor="PARTNER"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#FF5A1F] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#030C16] transition-transform hover:scale-[1.02]"
             >
-              <span>Ajukan Kemitraan</span>
+              <span>{t.sponsor.ctaBtn}</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

@@ -1,25 +1,30 @@
+"use client";
+
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
 import { RovShowcaseSection } from "@/components/sections/RovShowcaseSection";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export default function GarageRov3DPage() {
+  const { t } = useLanguage();
+
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Garage — Model 3D Digital Twin"
-        titleLead="SAGARA"
-        titleItalic="Digital Twin"
-        description="Inspeksi penuh model 3D ROV twin-pontoon Sagara Itenas — putar model secara langsung, aktifkan thruster boost, dan fokuskan kamera ke tiap subsistem."
+        eyebrow={t.garage.rov3d.eyebrow}
+        titleLead={t.garage.rov3d.titleLead}
+        titleItalic={t.garage.rov3d.titleItalic}
+        description={t.garage.rov3d.description}
         metaLeft={{
-          label: "Konfigurasi",
-          value: "Twin-Pontoon 6-DOF Vectored",
+          label: t.garage.rov3d.metaLeftLabel,
+          value: t.garage.rov3d.metaLeftValue,
         }}
         metaCenter={{
-          label: "Kontrol Interaktif",
-          value: "Orbit 360° & Fokus Subsistem",
+          label: t.garage.rov3d.metaCenterLabel,
+          value: t.garage.rov3d.metaCenterValue,
         }}
         scrollAnchor={{
-          label: "Ruang Inspeksi",
-          action: "Gulir ke Model 3D",
+          label: t.garage.rov3d.scrollLabel,
+          action: t.garage.rov3d.scrollAction,
           href: "#rov-viewer",
         }}
         fadeToClass="to-[#020A14]"

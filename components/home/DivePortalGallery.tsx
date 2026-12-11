@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { GalleryPost } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -32,6 +33,7 @@ interface ChamberBubble {
 }
 
 export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
+  const { t } = useLanguage();
   const stageRef = useRef<HTMLDivElement>(null);
   const portalCurtainRef = useRef<HTMLDivElement>(null);
   const portalCapsuleRef = useRef<HTMLDivElement>(null);
@@ -378,17 +380,17 @@ export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
                 85.0m
               </span>
               <h2 className="font-display text-sm font-bold tracking-tight text-[#EAF4F8] sm:text-base">
-                Galeri Dokumentasi
+                {t.home.galleryTitle}
               </h2>
               <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#5ED3D5] sm:inline">
-                · Arsip Kegiatan
+                {t.home.galleryArchiveTag}
               </span>
               <Link
                 href="/activities"
                 data-cursor="LOGS"
                 className="pointer-events-auto inline-flex items-center gap-1 border border-white/15 bg-[#030F1D]/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5] hover:text-[#5ED3D5] sm:text-[10px]"
               >
-                <span>Semua Aktivitas</span>
+                <span>{t.home.allActivities}</span>
                 <ArrowUpRight className="h-3 w-3 text-[#FF5A1F]" />
               </Link>
             </div>
@@ -485,7 +487,7 @@ export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
           <div className="relative z-20 flex h-full items-center overflow-hidden pt-16 sm:pt-12">
             {filteredPosts.length === 0 ? (
               <div className="mx-auto rounded-full border border-[#5ED3D5]/25 bg-[#030C16]/85 px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] text-[#7CAFDF]">
-                BELUM ADA DOKUMENTASI PADA KATEGORI INI.
+                {t.home.emptyCategory}
               </div>
             ) : (
               <div
@@ -568,12 +570,13 @@ export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
 
             <div className="absolute inset-x-0 top-16 px-5 text-center sm:top-20">
               <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5]/85">
-                Arsip &amp; Dokumentasi · {posts.length} Foto
+                {t.home.portalEyebrowPrefix} · {posts.length}{" "}
+                {t.home.portalPhotoUnit}
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#EAF4F8] sm:text-4xl">
-                Galeri{" "}
+                {t.home.portalTitleLead}{" "}
                 <span className="font-serif font-normal italic text-[#5ED3D5]">
-                  Aktivitas &amp; Misi
+                  {t.home.portalTitleItalic}
                 </span>
               </h2>
             </div>
@@ -601,7 +604,7 @@ export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
 
             <div className="absolute inset-x-0 bottom-7 px-5 text-center sm:bottom-9">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9BC2D6]/85">
-                Gulir untuk menyelami dokumentasi riset, uji kolam &amp; kompetisi
+                {t.home.portalCue}
               </span>
             </div>
           </div>
@@ -633,7 +636,7 @@ export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
                   type="button"
                   onClick={() => setSelectedPost(null)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#5ED3D5]/25 text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
-                  aria-label="Tutup lightbox"
+                  aria-label={t.home.closeLightbox}
                 >
                   <X className="h-4 w-4" />
                 </button>

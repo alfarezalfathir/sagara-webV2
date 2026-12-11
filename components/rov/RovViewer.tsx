@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Compass, RotateCcw, Wind } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { RovFocusTarget } from "@/lib/types";
 import { ROV_FOCUS_SPECS } from "./rov-specs";
 
@@ -25,6 +26,7 @@ const FOCUS_ORDER: RovFocusTarget[] = [
 ];
 
 export function RovViewer({ modelUrl }: { modelUrl?: string }) {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldMountScene, setShouldMountScene] = useState(false);
   const [isInView, setIsInView] = useState(false);
@@ -67,6 +69,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
   }, []);
 
   const activeSpec = ROV_FOCUS_SPECS[focus];
+  const activeCopy = t.garage.rovViewer.descriptions[focus];
 
   const handleReset = () => {
     setFocus("overview");
@@ -83,7 +86,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
       <div className="order-2 flex flex-col justify-between border-t border-[#5ED3D5]/20 p-5 sm:p-8 lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
         <div>
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-            <span>Komponen Wahana</span>
+            <span>{t.garage.rovViewer.componentsLabel}</span>
             <span className="text-[#FF5A1F]">{activeSpec.code}</span>
           </div>
 
@@ -127,10 +130,10 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
 
         <div className="mt-6 pt-2">
           <h3 className="font-display text-xl font-bold tracking-tight text-[#EAF4F8]">
-            {activeSpec.title}
+            {activeCopy.title}
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-[#9BC2D6] sm:text-sm">
-            {activeSpec.description}
+            {activeCopy.description}
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#5ED3D5]/15 pt-4 sm:grid-cols-3">
@@ -165,7 +168,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#030C16] font-mono text-xs tracking-[0.2em] text-[#5ED3D5]">
-            <span>3D VIEWPORT STANDBY — SCROLL TO ACTIVATE</span>
+            <span>{t.garage.rovViewer.standbyText}</span>
           </div>
         )}
 
@@ -181,7 +184,11 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
             }`}
           >
             <Wind className="h-3.5 w-3.5" />
-            <span>{thrusterBoost ? "Boost ON" : "Boost"}</span>
+            <span>
+              {thrusterBoost
+                ? t.garage.rovViewer.boostOn
+                : t.garage.rovViewer.boostOff}
+            </span>
           </button>
 
           <button
@@ -194,15 +201,15 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
             }`}
           >
             <Compass className="h-3.5 w-3.5" />
-            <span>Orbit</span>
+            <span>{t.garage.rovViewer.orbit}</span>
           </button>
 
           <button
             type="button"
             onClick={handleReset}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#030F1D]/80 text-[#EAF4F8] backdrop-blur-md transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
-            title="Reset Kamera"
-            aria-label="Reset Kamera 3D"
+            title={t.garage.rovViewer.resetTitle}
+            aria-label={t.garage.rovViewer.resetAria}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -210,7 +217,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
 
         {/* Bottom-left hint */}
         <div className="pointer-events-none absolute bottom-4 left-5 font-mono text-[10px] tracking-[0.06em] text-[#9BC2D6]">
-          Geser untuk memutar, klik titik komponen untuk detail
+          {t.garage.rovViewer.dragHint}
         </div>
       </div>
     </div>

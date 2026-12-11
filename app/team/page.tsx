@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { PageOpeningStage } from "@/components/layout/PageOpeningStage";
 import { CrewDirectorySection } from "@/components/sections/CrewDirectorySection";
-import { FALLBACK_TEAM_MEMBERS } from "@/lib/fallback-data";
-import { fetchTeamMembers } from "@/lib/supabase/data";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { fetchTeamMembers, getCachedTeamMembers } from "@/lib/supabase/data";
 import type { TeamMember } from "@/lib/types";
 
 export default function TeamPage() {
-  const [members, setMembers] = useState<TeamMember[]>(FALLBACK_TEAM_MEMBERS);
+  const { t } = useLanguage();
+  const [members, setMembers] = useState<TeamMember[]>(() =>
+    getCachedTeamMembers()
+  );
 
   useEffect(() => {
     let active = true;
@@ -28,21 +31,25 @@ export default function TeamPage() {
   return (
     <div>
       <PageOpeningStage
-        eyebrow="Our Team — Itenas Bandung"
-        titleLead="Skuad"
-        titleItalic="Rekayasa Maritim"
-        description="Kolaborasi mahasiswa Teknik Mesin, Teknik Elektro, dan Informatika Institut Teknologi Nasional Bandung yang membangun wahana bawah air Sagara."
+        eyebrow={t.team.opening.eyebrow}
+        titleLead={t.team.opening.titleLead}
+        titleItalic={t.team.opening.titleItalic}
+        description={t.team.opening.description}
         metaLeft={{
-          label: "Total Anggota",
-          value: `${String(members.length).padStart(2, "0")} Personel Aktif`,
+          label: t.team.opening.metaLeftLabel,
+          value: `${String(members.length).padStart(2, "0")} ${
+            t.team.opening.metaLeftSuffix
+          }`,
         }}
         metaCenter={{
-          label: "Struktur Divisi",
-          value: `${String(divisionCount).padStart(2, "0")} Divisi Spesialis`,
+          label: t.team.opening.metaCenterLabel,
+          value: `${String(divisionCount).padStart(2, "0")} ${
+            t.team.opening.metaCenterSuffix
+          }`,
         }}
         scrollAnchor={{
-          label: "Direktori Tim",
-          action: "Gulir untuk Melihat Anggota",
+          label: t.team.opening.scrollLabel,
+          action: t.team.opening.scrollAction,
           href: "#crew-directory",
         }}
       />
