@@ -67,8 +67,6 @@ export default function AdminLoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#06223D] via-[#041222] to-[#030C16] px-4 py-12 text-[#EAF4F8]">
-      <div className="grain-overlay pointer-events-none absolute inset-0" />
-
       <div className="relative w-full max-w-md rounded-3xl border border-[#5ED3D5]/20 bg-[#030C16]/85 p-7 shadow-[0_24px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-9">
         <div className="mb-6 flex items-center justify-between border-b border-[#5ED3D5]/15 pb-4">
           <Link

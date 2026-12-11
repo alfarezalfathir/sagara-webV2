@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.15,
@@ -16,6 +20,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       smoothWheel: true,
       touchMultiplier: 1.5,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -59,9 +64,30 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("sagara:scrollToTop", handleScrollTop);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
+  // Reset scroll & recalculate GSAP ScrollTrigger whenever route changes
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) {
+      lenisRef.current?.scrollTo(0, { immediate: true });
+      window.scrollTo(0, 0);
+    }
+
+    const routeTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      if (hash) {
+        const target = document.querySelector<HTMLElement>(hash);
+        if (target) {
+          lenisRef.current?.scrollTo(target, { duration: 1.0 });
+        }
+      }
+    }, 220);
+
+    return () => window.clearTimeout(routeTimer);
+  }, [pathname]);
+
   return <>{children}</>;
 }
-

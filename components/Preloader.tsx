@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
 
+let preloaderCompleted = false;
+
+export function isPreloaderComplete(): boolean {
+  return preloaderCompleted;
+}
+
 export function Preloader() {
   const [visible, setVisible] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -27,6 +33,7 @@ export function Preloader() {
     rafId = requestAnimationFrame(tick);
 
     const hideTimer = window.setTimeout(() => {
+      preloaderCompleted = true;
       setVisible(false);
     }, 1480);
 

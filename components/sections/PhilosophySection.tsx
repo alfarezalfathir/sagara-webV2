@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const SAGARA_PALETTE = [
   { name: "Teal Green", hex: "#329290", lightText: true },
@@ -62,15 +65,15 @@ const CORE_VALUES = [
 ];
 
 export function PhilosophySection() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const slideCounterRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
+  useIsomorphicLayoutEffect(() => {
+    const pinEl = pinRef.current;
     const track = trackRef.current;
-    if (!section || !track) return;
+    if (!pinEl || !track) return;
 
     const ctx = gsap.context(() => {
       const getDistance = () =>
@@ -85,7 +88,7 @@ export function PhilosophySection() {
         x: () => -getDistance(),
         ease: "none",
         scrollTrigger: {
-          trigger: section,
+          trigger: pinEl,
           start: "top top",
           end: () =>
             `+=${Math.round(
@@ -111,17 +114,17 @@ export function PhilosophySection() {
           },
         },
       });
-    }, sectionRef);
+    }, pinRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      id="philosophy"
-      className="relative h-[100svh] overflow-hidden border-y border-[#5ED3D5]/25 lg:h-screen"
-    >
+    <section id="philosophy" className="relative">
+      <div
+        ref={pinRef}
+        className="relative h-[100svh] overflow-hidden border-y border-[#5ED3D5]/25 lg:h-screen"
+      >
       {/* Horizontal Monograph Track (7 full-screen slides on mobile -> 4 wide spreads on desktop) */}
       <div
         ref={trackRef}
@@ -130,10 +133,10 @@ export function PhilosophySection() {
       >
         {/* SPREAD 01: Deep Ocean Abyss (60%) + Deep Ocean Blue Emblem (40%) */}
         <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
-          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#04182B]/92 px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
+          <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-gradient-to-b from-[#04182B] to-[#031222] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px] sm:tracking-[0.24em]">
-                15M · ASAL NAMA &amp; PALET RESMI
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
+                Asal Nama &amp; Palet Resmi
               </div>
               <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#EAF4F8] sm:mt-4 sm:text-5xl lg:text-6xl">
                 “Segara” —{" "}
@@ -147,12 +150,31 @@ export function PhilosophySection() {
                 Sagara Itenas hadir untuk menjelajahi batas-batas rekayasa
                 robotika bawah air dan teknologi kelautan.
               </p>
+
+              <div className="mt-8 hidden gap-6 border-t border-[#5ED3D5]/15 pt-5 sm:grid sm:grid-cols-2">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF]">
+                    Etimologi
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#CFE6F1]/80 sm:text-sm">
+                    Segara — Bahasa Jawa Kuno, bermakna lautan luas.
+                  </p>
+                </div>
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF]">
+                    Karakter Tim
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#CFE6F1]/80 sm:text-sm">
+                    Adaptif, terukur, dan kolaboratif di lingkungan ekstrem.
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Official 6-Color Architectural Stripes */}
             <div className="mt-4 border-t border-[#5ED3D5]/20 pt-3 sm:mt-10 sm:pt-6">
-              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:mb-3">
-                SAGARA COLOR SYSTEM
+              <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:mb-3">
+                Palet Warna Sagara
               </div>
               <div className="grid grid-cols-2 gap-0 border border-[#5ED3D5]/25 sm:grid-cols-3 lg:grid-cols-6">
                 {SAGARA_PALETTE.map((swatch) => (
@@ -177,9 +199,9 @@ export function PhilosophySection() {
           </div>
 
           <div className="relative flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5]">
-              <span>SIMBOL PENYU LAUT</span>
-              <span>GEOMETRIS · SIMETRIS</span>
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
+              <span>Simbol Penyu Laut</span>
+              <span>Geometris</span>
             </div>
 
             <div className="relative my-4 flex items-center justify-center sm:my-10">
@@ -202,9 +224,9 @@ export function PhilosophySection() {
 
         {/* SPREAD 02: Full-Bleed Teal-to-Ocean Architectural Triptych (Tiga Pilar) */}
         <article className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-gradient-to-br from-[#329290] via-[#084E81] to-[#04233C] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:px-16 lg:pt-24 lg:pb-14">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAF4F8]/20 pb-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]">
-            <span className="text-[#5ED3D5]">22M · TIGA PILAR FILOSOFI</span>
-            <span>SAGARA ITENAS BANDUNG</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAF4F8]/20 pb-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:pb-4 sm:text-[11px]">
+            <span className="text-[#5ED3D5]">Tiga Pilar Filosofi</span>
+            <span>Sagara Itenas Bandung</span>
           </div>
 
           <div className="my-auto grid divide-y divide-[#EAF4F8]/20 py-2 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-8">
@@ -228,16 +250,16 @@ export function PhilosophySection() {
             ))}
           </div>
 
-          <div className="border-t border-[#EAF4F8]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:pt-4">
-            MELAMPAUI BATAS · MENEMBUS KEDALAMAN
+          <div className="border-t border-[#EAF4F8]/20 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:pt-4">
+            Melampaui Batas, Menembus Kedalaman
           </div>
         </article>
 
         {/* SPREAD 03: Abyssal Visi + Deep Ocean Nilai Ledger */}
         <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:border-r lg:border-[#5ED3D5]/25">
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#031426]/92 px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-7 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:text-[11px] sm:tracking-[0.24em]">
-              30M · VISI TIM SAGARA
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
+              Visi Tim Sagara
             </div>
 
             <blockquote className="my-4 font-serif text-2xl italic leading-snug text-[#EAF4F8] sm:my-8 sm:text-4xl lg:text-5xl">
@@ -252,8 +274,8 @@ export function PhilosophySection() {
           </div>
 
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#0A3A63] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-5 lg:w-auto lg:border-r-0 lg:px-14 lg:pt-24 lg:pb-14">
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAF4F8]/80 sm:text-[11px]">
-              EMPAT KOMPAS NILAI INTI
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#EAF4F8]/80 sm:text-[11px]">
+              Empat Nilai Inti
             </div>
 
             <div className="my-auto divide-y divide-[#EAF4F8]/20 border-y border-[#EAF4F8]/20">
@@ -283,8 +305,8 @@ export function PhilosophySection() {
         {/* SPREAD 04: Empat Misi + Full-Height ROV Underwater Deployment */}
         <article className="contents lg:grid lg:h-full lg:w-screen lg:shrink-0 lg:grid-cols-12 lg:bg-[#084E81] lg:text-[#EAF4F8]">
           <div className="flex h-full w-screen shrink-0 flex-col justify-between border-r border-[#5ED3D5]/25 bg-[#084E81] px-5 pt-20 pb-5 text-[#EAF4F8] sm:px-12 lg:col-span-6 lg:w-auto lg:border-r-0 lg:px-16 lg:pt-24 lg:pb-14">
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5] sm:text-[11px]">
-              38M · EMPAT MISI STRATEGIS
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:text-[11px]">
+              Empat Misi Strategis
             </div>
 
             <div className="my-auto divide-y divide-[#5ED3D5]/20 border-y border-[#5ED3D5]/20 py-1 sm:py-2">
@@ -301,7 +323,7 @@ export function PhilosophySection() {
             </div>
 
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7CAFDF]">
-              NEXT STRATUM · 50M 3D DIGITAL TWIN
+              Itenas Bandung Underwater Robotics
             </div>
           </div>
 
@@ -321,24 +343,24 @@ export function PhilosophySection() {
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-2 sm:bottom-8 sm:left-8 sm:right-8">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-                  FIELD OPERATION
+                  Operasi Lapangan
                 </div>
                 <div className="mt-1 font-display text-2xl font-bold text-[#EAF4F8]">
                   SAGARA MK-II
                 </div>
               </div>
-              <span className="rounded-full border border-[#5ED3D5]/40 bg-[#030C16]/75 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5ED3D5]">
-                100M CLASS
+              <span className="border border-[#5ED3D5]/40 bg-[#030C16]/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5ED3D5]">
+                100m Class
               </span>
             </div>
           </div>
         </article>
       </div>
 
-      {/* Fixed Monograph Progress Hairline Bar on Mobile & Desktop (Bottom — Never Collides with Top Navbar) */}
+      {/* Fixed Monograph Progress Hairline Bar on Mobile & Desktop (Bottom) */}
       <div className="pointer-events-none relative z-20 flex w-full items-center justify-between border-t border-[#5ED3D5]/20 bg-[#030C16]/90 px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#5ED3D5] sm:px-10 sm:py-3 sm:text-[10px] sm:tracking-[0.22em]">
-        <span className="hidden sm:inline">02 · DOCK FILOSOFIS · 15M → 38M</span>
-        <span className="sm:hidden">15M → 38M</span>
+        <span className="hidden sm:inline">Filosofi Sagara</span>
+        <span className="sm:hidden">Filosofi</span>
         <div className="mx-4 h-[2px] flex-1 overflow-hidden bg-[#084E81]/45 sm:mx-8">
           <div
             ref={progressBarRef}
@@ -349,6 +371,7 @@ export function PhilosophySection() {
         <span ref={slideCounterRef} className="text-[#FF5A1F]">
           01 / 04
         </span>
+      </div>
       </div>
     </section>
   );

@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sagara Itenas v2 — Tim ROV Institut Teknologi Nasional Bandung
 
-## Getting Started
+Website resmi dan CMS internal **Tim ROV Sagara Itenas Bandung** (*"Menjelajah Kedalaman, Membangun Masa Depan"*).
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Framework:** Next.js 16 (App Router) & React 19 + TypeScript
+- **Styling:** Tailwind CSS v4
+- **Animasi & Scroll:** GSAP ScrollTrigger + Lenis Smooth Scroll + Framer Motion
+- **3D Digital Twin:** Three.js / React Three Fiber (`@react-three/fiber`, `@react-three/drei`)
+- **Backend as a Service:** Supabase (Auth, Postgres, Storage)
+
+## Struktur Folder
+
+```text
+app/
+  about/            Halaman profil & monograf filosofi tim
+  activities/       Arsip dokumentasi misi & kategori galeri
+  admin/            CMS internal (Hero, Armada ROV, Tim, Galeri) & login
+  contact/          Informasi laboratorium ITENAS & form kontak
+  garage/           Ringkasan riset, model 3D ROV, & spesifikasi armada
+  sponsor/          Skema kemitraan & sponsorship
+  team/             Direktori anggota & divisi tim
+components/
+  admin/            Tab manajemen Armada & Anggota Tim
+  brand/            Logo SVG resmi Sagara Itenas
+  home/             Seluruh section khusus halaman utama (Hero, Summary, DIVE, Closing)
+  layout/           SiteShell, PageOpeningStage, Navbar, Footer, Preloader, DepthMeter
+  rov/              Komponen 3D ROV, partikel gelembung, & spesifikasi
+  sections/         Section konten tiap sub-halaman (Filosofi, 3D ROV, Armada, Tim)
+  ui/               OceanScrollEnvironment, CustomCursor, SmoothScroll, MagneticButton, RevealText
+lib/
+  supabase/         Klien Supabase & query/mutasi database adaptif
+  fallback-data.ts  Data cadangan saat offline / belum terhubung
+  types.ts          Definisi tipe TypeScript
+public/images/      Aset visual laut & fallback dokumentasi
+supabase/           Skema tabel SQL & policy RLS
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan Lokal
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Pastikan file `.env.local` berisi kredensial Supabase:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=...
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   ```
 
-## Learn More
+2. Jalankan perintah berikut:
 
-To learn more about Next.js, take a look at the following resources:
+   ```powershell
+   npm install
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. Buka `http://localhost:3000` (atau `/admin` untuk dashboard CMS).

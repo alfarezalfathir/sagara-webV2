@@ -83,7 +83,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
       <div className="order-2 flex flex-col justify-between border-t border-[#5ED3D5]/20 p-5 sm:p-8 lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
         <div>
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
-            <span>SUBSYSTEM INDEX</span>
+            <span>Komponen Wahana</span>
             <span className="text-[#FF5A1F]">{activeSpec.code}</span>
           </div>
 
@@ -174,10 +174,10 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           <button
             type="button"
             onClick={() => setThrusterBoost((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur-md transition-colors ${
               thrusterBoost
                 ? "border border-[#FF5A1F] bg-[#FF5A1F] font-semibold text-[#030C16]"
-                : "liquid-glass-pill text-[#EAF4F8] hover:border-[#5ED3D5]"
+                : "border border-white/20 bg-[#030F1D]/80 text-[#EAF4F8] hover:border-[#5ED3D5]"
             }`}
           >
             <Wind className="h-3.5 w-3.5" />
@@ -187,10 +187,10 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
-            className={`liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur-md transition-colors ${
               autoRotate
-                ? "border-[#5ED3D5]/55 text-[#5ED3D5]"
-                : "text-[#9BC2D6]"
+                ? "border-[#5ED3D5]/55 bg-[#030F1D]/80 text-[#5ED3D5]"
+                : "border-white/20 bg-[#030F1D]/80 text-[#9BC2D6]"
             }`}
           >
             <Compass className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
           <button
             type="button"
             onClick={handleReset}
-            className="liquid-glass-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#030F1D]/80 text-[#EAF4F8] backdrop-blur-md transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
             title="Reset Kamera"
             aria-label="Reset Kamera 3D"
           >
@@ -209,8 +209,8 @@ export function RovViewer({ modelUrl }: { modelUrl?: string }) {
         </div>
 
         {/* Bottom-left hint */}
-        <div className="pointer-events-none absolute bottom-4 left-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6CA1B4]">
-          DRAG TO ORBIT · CLICK PINS ON MODEL
+        <div className="pointer-events-none absolute bottom-4 left-5 font-mono text-[10px] tracking-[0.06em] text-[#9BC2D6]">
+          Geser untuk memutar, klik titik komponen untuk detail
         </div>
       </div>
     </div>

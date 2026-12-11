@@ -2,15 +2,12 @@
 
 :root {
   --abyss: #030c16;
-  --deep-water: #061829;
   --ocean-blue: #084e81;
   --teal-green: #329290;
   --turquoise: #5ed3d5;
   --steel-blue: #3b7db0;
   --dusty-blue: #6ca1b4;
   --soft-blue: #7cafdf;
-  --seafoam-paper: #f3f7fa;
-  --ink-navy: #041b2d;
   --rov-orange: #ff5a1f;
   --ice-text: #eaf4f8;
 }
@@ -85,42 +82,7 @@ body.custom-cursor-active select {
   will-change: transform;
 }
 
-.animate-wave-fast {
-  animation: waveSlide 7s ease-in-out infinite reverse;
-  will-change: transform;
-}
-
-/* Seamless horizontal marquee */
-@keyframes marqueeScroll {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 30s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Liquid Glass refraction & subtle water sheen */
-@keyframes liquidSheen {
-  0% {
-    transform: translate3d(-120%, 0, 0);
-  }
-  100% {
-    transform: translate3d(220%, 0, 0);
-  }
-}
-
+/* Liquid Glass refraction for DIVE portal */
 @layer components {
   .liquid-glass {
     position: relative;
@@ -141,8 +103,7 @@ body.custom-cursor-active select {
       0 12px 34px rgba(2, 10, 20, 0.48);
   }
 
-  .liquid-glass::before,
-  .liquid-glass-pill::before {
+  .liquid-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -153,40 +114,6 @@ body.custom-cursor-active select {
       transparent 50%
     );
     pointer-events: none;
-  }
-
-  .liquid-glass-pill {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(
-      155deg,
-      rgba(8, 36, 62, 0.62) 0%,
-      rgba(4, 20, 38, 0.56) 52%,
-      rgba(3, 14, 28, 0.68) 100%
-    );
-    backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
-    -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(0.94);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
-      inset 1px 0 0 rgba(255, 255, 255, 0.16),
-      inset 0 -1.5px 6px rgba(94, 211, 213, 0.3),
-      0 12px 34px rgba(2, 10, 20, 0.48);
-  }
-
-  .liquid-glass-sheen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(
-      105deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.16) 50%,
-      transparent 100%
-    );
-    pointer-events: none;
-    animation: liquidSheen 7.5s ease-in-out infinite;
   }
 
   .no-scrollbar {
@@ -200,8 +127,7 @@ body.custom-cursor-active select {
 }
 
 @media (max-width: 767px) {
-  .liquid-glass,
-  .liquid-glass-pill {
+  .liquid-glass {
     backdrop-filter: blur(11px) saturate(155%) brightness(0.95);
     -webkit-backdrop-filter: blur(11px) saturate(155%) brightness(0.95);
   }

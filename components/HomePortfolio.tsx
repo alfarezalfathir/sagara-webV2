@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   DEFAULT_HERO_CONTENT,
   FALLBACK_GALLERY_POSTS,
@@ -14,36 +16,22 @@ import {
   fetchVehicles,
 } from "@/lib/supabase/data";
 import type { GalleryPost, HeroContent, TeamMember, Vehicle } from "@/lib/types";
-import { DepthMeter } from "./DepthMeter";
-import { Footer } from "./Footer";
-import { Navbar } from "./Navbar";
-import { Preloader } from "./Preloader";
-import { CustomCursor } from "./ui/CustomCursor";
-import { OceanScrollEnvironment } from "./ui/OceanScrollEnvironment";
-import { SmoothScrollProvider } from "./ui/SmoothScrollProvider";
-import { FleetAndCrewSection } from "./sections/FleetAndCrewSection";
 import { DivePortalGallery } from "./sections/DivePortalGallery";
 import { HeroSection } from "./sections/HeroSection";
-import { PhilosophySection } from "./sections/PhilosophySection";
-import { RovShowcaseSection } from "./sections/RovShowcaseSection";
+import { HomeClosingChapters } from "./sections/HomeClosingChapters";
+import { HomeEditorialSummary } from "./sections/HomeEditorialSummary";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function HomePortfolio() {
   const [hero, setHero] = useState<HeroContent>(DEFAULT_HERO_CONTENT);
   const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
-  const [vehiclesSource, setVehiclesSource] = useState<"supabase" | "fallback">(
-    "fallback"
-  );
   const [members, setMembers] = useState<TeamMember[]>(FALLBACK_TEAM_MEMBERS);
-  const [membersSource, setMembersSource] = useState<"supabase" | "fallback">(
-    "fallback"
-  );
   const [posts, setPosts] = useState<GalleryPost[]>(FALLBACK_GALLERY_POSTS);
-  const [postsSource, setPostsSource] = useState<"supabase" | "fallback">(
-    "fallback"
-  );
 
   useEffect(() => {
     let active = true;
+    let rafId = 0;
 
     async function loadPublicData() {
       const [heroRes, vehiclesRes, membersRes, galleryRes] = await Promise.all([
@@ -57,46 +45,39 @@ export function HomePortfolio() {
 
       setHero(heroRes.hero);
       setVehicles(vehiclesRes.vehicles);
-      setVehiclesSource(vehiclesRes.source);
       setMembers(membersRes.members);
-      setMembersSource(membersRes.source);
       setPosts(galleryRes.posts);
-      setPostsSource(galleryRes.source);
+
+      rafId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
     }
 
     void loadPublicData();
 
     return () => {
       active = false;
+      cancelAnimationFrame(rafId);
     };
   }, []);
 
   return (
-    <SmoothScrollProvider>
-      <div className="relative min-h-screen text-[#EAF4F8]">
-        <OceanScrollEnvironment />
-        <Preloader />
-        <CustomCursor />
-        <Navbar />
-        <DepthMeter />
+    <>
+      {/* 01. Surface Opening */}
+      <HeroSection hero={hero} />
 
-        <main className="relative z-10">
-          <HeroSection hero={hero} />
-          <PhilosophySection />
-          <RovShowcaseSection />
-          <FleetAndCrewSection
-            vehicles={vehicles}
-            members={members}
-            vehiclesSource={vehiclesSource}
-            membersSource={membersSource}
-          />
-          <DivePortalGallery posts={posts} source={postsSource} />
-        </main>
+      {/* 02-03. Welcome Current Statement & Full-Bleed Cinema Research Showcase */}
+      <HomeEditorialSummary vehicles={vehicles} />
 
-        <div className="relative z-10">
-          <Footer />
-        </div>
-      </div>
-    </SmoothScrollProvider>
+      {/* 04. Flagship Pinned D I V E Portal & Horizontal Gallery */}
+      <DivePortalGallery posts={posts} />
+
+      {/* 05-06. Squad Strip & Seafoam Partner Band */}
+      <HomeClosingChapters
+        members={members}
+        vehicleCount={vehicles.length}
+        postCount={posts.length}
+      />
+    </>
   );
 }

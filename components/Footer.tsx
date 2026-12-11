@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ShieldCheck } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { SagaraLogo } from "@/components/brand/SagaraLogo";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
@@ -43,8 +43,8 @@ export function Footer() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="mb-16 border-b border-[#5ED3D5]/20 pb-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5ED3D5]">
-            100.0M OCEAN FLOOR · SEABED REACHED
+          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5ED3D5]">
+            Tim ROV Itenas Bandung
           </div>
           <h2 className="mt-4 font-display text-[clamp(2rem,9.2vw,6.8rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.03em] text-[#EAF4F8] sm:leading-[0.92]">
             MENEMBUS{" "}
@@ -68,31 +68,46 @@ export function Footer() {
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF5A1F]">
               NAVIGASI
             </div>
-            <ul className="mt-4 space-y-2.5 font-mono text-xs text-[#EAF4F8]/85">
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 font-mono text-xs text-[#EAF4F8]/85">
               <li>
-                <a href="#mission" className="hover:text-[#5ED3D5]">
-                  01 · Surface Launch
-                </a>
+                <Link href="/" className="hover:text-[#5ED3D5]">
+                  Home
+                </Link>
               </li>
               <li>
-                <a href="#philosophy" className="hover:text-[#5ED3D5]">
-                  02 · Dock Filosofis
-                </a>
+                <Link href="/about" className="hover:text-[#5ED3D5]">
+                  About Us
+                </Link>
               </li>
               <li>
-                <a href="#rov-viewer" className="hover:text-[#5ED3D5]">
-                  03 · 3D Digital Twin
-                </a>
+                <Link href="/garage/rov-3d" className="hover:text-[#5ED3D5]">
+                  3D ROV Twin
+                </Link>
               </li>
               <li>
-                <a href="#fleet-index" className="hover:text-[#5ED3D5]">
-                  04 · Armada &amp; Divisi
-                </a>
+                <Link href="/garage/fleet" className="hover:text-[#5ED3D5]">
+                  Armada ROV
+                </Link>
               </li>
               <li>
-                <a href="#gallery" className="hover:text-[#5ED3D5]">
-                  05 · Galeri Riset
-                </a>
+                <Link href="/team" className="hover:text-[#5ED3D5]">
+                  Our Team
+                </Link>
+              </li>
+              <li>
+                <Link href="/activities" className="hover:text-[#5ED3D5]">
+                  Activities
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-[#5ED3D5]">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/sponsor" className="hover:text-[#5ED3D5]">
+                  Sponsor
+                </Link>
               </li>
             </ul>
           </div>
@@ -102,21 +117,20 @@ export function Footer() {
               <Link
                 href="/admin"
                 data-cursor="ADMIN"
-                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#5ED3D5] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                className="inline-flex items-center gap-2 border border-white/20 bg-[#030F1D]/70 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#5ED3D5] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
-                <ShieldCheck className="h-4 w-4" />
-                <span>Admin Console</span>
+                <span>Admin Panel</span>
               </Link>
             </MagneticButton>
 
             <MagneticButton strength={0.22}>
               <button
                 type="button"
-                data-cursor="SURFACE"
+                data-cursor="TOP"
                 onClick={scrollToTop}
-                className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+                className="inline-flex items-center gap-2 border border-white/20 bg-[#030F1D]/70 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#EAF4F8] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
               >
-                <span>Ascend to 00.0M</span>
+                <span>Kembali ke Atas</span>
                 <ArrowUp className="h-4 w-4 text-[#FF5A1F]" />
               </button>
             </MagneticButton>

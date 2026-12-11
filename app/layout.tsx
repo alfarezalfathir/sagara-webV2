@@ -7,6 +7,7 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { SiteShell } from "@/components/layout/SiteShell";
 
 const syne = Syne({
   variable: "--font-display",
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${anton.variable} ${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-screen bg-[#030C16] font-sans text-[#EAF4F8] selection:bg-[#FF5A1F] selection:text-[#030C16]">
-        {children}
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

@@ -1,21 +1,26 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { isPreloaderComplete } from "@/components/layout/Preloader";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import type { HeroContent } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface HeroSectionProps {
   hero: HeroContent;
 }
 
 export function HeroSection({ hero }: HeroSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
   const tintRef = useRef<HTMLDivElement>(null);
   const leftScrollRef = useRef<HTMLDivElement>(null);
@@ -23,7 +28,10 @@ export function HeroSection({ hero }: HeroSectionProps) {
   const metaScrollRef = useRef<HTMLDivElement>(null);
   const footerScrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
+    const pinEl = pinRef.current;
+    if (!pinEl) return;
+
     const ctx = gsap.context(() => {
       // 1. Entrance animation targets ONLY inner `.hero-enter` children (never the scroll-scrubbed wrappers)
       gsap.fromTo(
@@ -34,7 +42,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
           opacity: 1,
           duration: 0.78,
           stagger: 0.08,
-          delay: 1.5,
+          delay: isPreloaderComplete() ? 0.12 : 1.5,
           ease: "power3.out",
           clearProps: "transform",
         }
@@ -43,13 +51,14 @@ export function HeroSection({ hero }: HeroSectionProps) {
       // 2. Pinned underwater dive ScrollTrigger runs on BOTH mobile and desktop
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: sectionRef.current,
+          trigger: pinEl,
           start: "top top",
           end: () => (window.innerWidth < 768 ? "+=65%" : "+=85%"),
           pin: true,
           scrub: 0.75,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          refreshPriority: 2,
         },
       });
 
@@ -89,7 +98,7 @@ export function HeroSection({ hero }: HeroSectionProps) {
           { y: -24, opacity: 0.15, ease: "none" },
           0
         );
-    }, sectionRef);
+    }, pinRef);
 
     return () => {
       ctx.revert();
@@ -102,11 +111,11 @@ export function HeroSection({ hero }: HeroSectionProps) {
     titleParts.length > 1 ? titleParts.slice(1).join(" ") : "ITENAS";
 
   return (
-    <section
-      ref={sectionRef}
-      id="mission"
-      className="relative flex h-[100svh] flex-col justify-between overflow-hidden pt-20 pb-14 sm:h-screen sm:pt-28 sm:pb-8"
-    >
+    <section id="mission" className="relative">
+      <div
+        ref={pinRef}
+        className="relative flex h-[100svh] flex-col justify-between overflow-hidden pt-20 pb-14 sm:h-screen sm:pt-28 sm:pb-8"
+      >
       {/* Pure Sunlit Underwater Surface Backdrop (Zero artificial horizontal cut bar) */}
       <div
         ref={bgLayerRef}
@@ -133,15 +142,14 @@ export function HeroSection({ hero }: HeroSectionProps) {
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 sm:px-8 lg:px-12">
-        {/* Top Minimal Coordinate & Badge Line */}
+        {/* Top Minimal Coordinate Line */}
         <div ref={metaScrollRef} style={{ willChange: "transform, opacity" }}>
-          <div className="hero-enter flex flex-wrap items-center justify-between gap-2 pt-2">
-            <span className="liquid-glass-pill inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#EAF4F8] sm:tracking-[0.2em]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A1F]" />
-              <span className="truncate">{hero.badge}</span>
+          <div className="hero-enter flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 pt-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#EAF4F8]/90 sm:tracking-[0.2em]">
+              {hero.badge}
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5] sm:tracking-[0.22em]">
-              00.0M · SURFACE
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5ED3D5]">
+              Itenas Bandung
             </span>
           </div>
         </div>
@@ -181,35 +189,36 @@ export function HeroSection({ hero }: HeroSectionProps) {
           <div className="hero-enter flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <MagneticButton>
-                <a
-                  href="#rov-viewer"
+                <Link
+                  href="/garage/rov-3d"
                   data-cursor="INSPECT"
                   className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#030C16] transition-transform hover:scale-[1.03] sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.16em]"
                 >
                   <span>{hero.ctaPrimaryLabel}</span>
                   <ArrowUpRight className="h-4 w-4" />
-                </a>
+                </Link>
               </MagneticButton>
 
               <MagneticButton strength={0.2}>
-                <a
-                  href="#philosophy"
-                  data-cursor="DIVE"
-                  className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5]/60 hover:text-[#5ED3D5] sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.16em]"
+                <Link
+                  href="/about"
+                  data-cursor="ABOUT"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#030F1D]/55 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EAF4F8] backdrop-blur-md transition-colors hover:border-[#5ED3D5] hover:text-[#5ED3D5] sm:px-5 sm:py-3 sm:text-xs sm:tracking-[0.16em]"
                 >
                   <span>{hero.ctaSecondaryLabel}</span>
                   <ArrowDown className="h-3.5 w-3.5" />
-                </a>
+                </Link>
               </MagneticButton>
             </div>
 
-            <div className="hidden items-center gap-6 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7CAFDF] sm:flex">
-              <span>RATING · 100M</span>
-              <span>DRIVE · 6-DOF</span>
-              <span className="text-[#5ED3D5]">ITENAS BANDUNG</span>
+            <div className="hidden items-center gap-6 font-mono text-[10px] uppercase tracking-[0.18em] text-[#9BC2D6] sm:flex">
+              <span>100m Depth Rating</span>
+              <span>6-DOF Vectored ROV</span>
+              <span className="text-[#5ED3D5]">Bandung</span>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

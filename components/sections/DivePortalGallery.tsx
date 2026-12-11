@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,9 +11,11 @@ import type { GalleryPost } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 interface DivePortalGalleryProps {
   posts: GalleryPost[];
-  source: "supabase" | "fallback";
 }
 
 const ROW_LETTERS = ["D", "I", "V", "E"] as const;
@@ -28,7 +31,7 @@ interface ChamberBubble {
   alpha: number;
 }
 
-export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
+export function DivePortalGallery({ posts }: DivePortalGalleryProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const portalCurtainRef = useRef<HTMLDivElement>(null);
   const portalCapsuleRef = useRef<HTMLDivElement>(null);
@@ -224,7 +227,7 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
 
   // 2. Unified GSAP ScrollTrigger Pin (Active on BOTH Mobile & Desktop):
   //    Entry Portal Morph (0->0.14) -> Curved 3D DIVE + Staggered Gallery Scroll (0.14->0.86) -> Exit Portal Morph (0.86->1.0)
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const stage = stageRef.current;
     const curtain = portalCurtainRef.current;
     const capsule = portalCapsuleRef.current;
@@ -259,6 +262,7 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
           scrub: 0.85,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          refreshPriority: 1,
           onUpdate: (self) => {
             if (depthReadoutRef.current) {
               const m = (85 + self.progress * 13).toFixed(1);
@@ -334,7 +338,12 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
       }
     }, stageRef);
 
+    const refreshRaf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
+      cancelAnimationFrame(refreshRaf);
       ctx.revert();
     };
   }, [filteredPosts.length]);
@@ -350,11 +359,13 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
 
   return (
     <section id="gallery" className="relative">
-      {/* MOBILE + DESKTOP: Unified Pinned Portal + Full-Height Condensed 3D DIVE Wall + Staggered Gallery */}
-      <div
-        ref={stageRef}
-        className="relative h-[100svh] w-full overflow-hidden bg-[#020A14] md:h-screen"
-      >
+      {/* Dedicated Single-Child Pin Wrapper (Isolates GSAP pin-spacer from React Activity & AnimatePresence) */}
+      <div className="relative">
+        {/* MOBILE + DESKTOP: Unified Pinned Portal + Full-Height Condensed 3D DIVE Wall + Staggered Gallery */}
+        <div
+          ref={stageRef}
+          className="relative h-[100svh] w-full overflow-hidden bg-[#020A14] md:h-screen"
+        >
         {/* Underwater Caustics, Light Shafts & Specular Bubbles Canvas */}
         <canvas
           ref={underwaterCanvasRef}
@@ -364,20 +375,30 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
 
         {/* Top Floating Chamber HUD & Category Filter */}
         <div className="pointer-events-none absolute inset-x-0 top-16 z-30 mx-auto flex max-w-7xl flex-col items-start gap-2.5 px-4 sm:top-20 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
             <span
               ref={depthReadoutRef}
-              className="liquid-glass-pill rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FF5A1F] sm:px-3 sm:tracking-[0.18em]"
+              className="border border-[#FF5A1F]/40 bg-[#030F1D]/80 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FF5A1F] sm:px-3"
             >
-              85.0M
+              85.0m
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#5ED3D5] sm:text-[10px] sm:tracking-[0.2em]">
-              ABYSSAL ARCHIVE ·{" "}
-              {source === "supabase" ? "LIVE SUPABASE" : "SAMPLE ARCHIVE"}
+            <h2 className="font-display text-sm font-bold tracking-tight text-[#EAF4F8] sm:text-base">
+              Galeri Dokumentasi
+            </h2>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#5ED3D5] sm:inline">
+              · Arsip Kegiatan
             </span>
+            <Link
+              href="/activities"
+              data-cursor="LOGS"
+              className="pointer-events-auto inline-flex items-center gap-1 border border-white/15 bg-[#030F1D]/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#EAF4F8] transition-colors hover:border-[#5ED3D5] hover:text-[#5ED3D5] sm:text-[10px]"
+            >
+              <span>Semua Aktivitas</span>
+              <ArrowUpRight className="h-3 w-3 text-[#FF5A1F]" />
+            </Link>
           </div>
 
-          <div className="liquid-glass-pill no-scrollbar pointer-events-auto flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full p-1 sm:flex-wrap sm:gap-1.5 sm:p-1.5">
+          <div className="no-scrollbar pointer-events-auto flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-white/15 bg-[#030F1D]/80 p-1 backdrop-blur-md sm:flex-wrap sm:gap-1.5 sm:p-1.5">
             {categories.map((category) => {
               const isActive = category === activeCategory;
               return (
@@ -519,7 +540,7 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
                           {post.title}
                         </h3>
                         <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-[#5ED3D5] md:text-[10px] md:tracking-[0.16em]">
-                          {post.category} · FIG. {String(idx + 1).padStart(2, "0")}
+                          {post.category} / {String(idx + 1).padStart(2, "0")}
                         </span>
                       </div>
                     </button>
@@ -549,13 +570,21 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
           <div className="pointer-events-none absolute h-[58vh] w-[58vh] rounded-full border border-[#5ED3D5]/12 sm:h-[74vh] sm:w-[74vh]" />
           <div className="pointer-events-none absolute h-[76vh] w-[76vh] rounded-full border border-[#7CAFDF]/10 sm:h-[92vh] sm:w-[92vh]" />
 
-          <div className="absolute inset-x-0 top-20 flex justify-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#5ED3D5]/80 sm:top-24 sm:tracking-[0.26em]">
-            ABYSSAL ARCHIVE · 90M
+          <div className="absolute inset-x-0 top-16 px-5 text-center sm:top-20">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#5ED3D5]/85">
+              Arsip &amp; Dokumentasi · {posts.length} Foto
+            </div>
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#EAF4F8] sm:text-4xl">
+              Galeri{" "}
+              <span className="font-serif font-normal italic text-[#5ED3D5]">
+                Aktivitas &amp; Misi
+              </span>
+            </h2>
           </div>
 
           <div
             ref={portalCapsuleRef}
-            className="liquid-glass relative flex h-[54vh] w-[158px] items-center justify-center rounded-full p-2.5 shadow-[0_0_95px_rgba(2,10,20,0.92)] sm:h-[66vh] sm:w-[210px] sm:p-3 lg:w-[248px]"
+            className="liquid-glass relative flex h-[46vh] w-[150px] items-center justify-center rounded-full p-2.5 shadow-[0_0_95px_rgba(2,10,20,0.92)] sm:h-[56vh] sm:w-[196px] sm:p-3 lg:w-[232px]"
             style={{
               transformOrigin: "center center",
               willChange: "transform",
@@ -564,7 +593,7 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
             <div className="pointer-events-none absolute inset-2.5 rounded-full border border-white/25 bg-[#020A14]/92 sm:inset-3" />
             <div
               ref={portalLettersRef}
-              className="relative z-10 flex flex-col items-center justify-center gap-0.5 select-none font-condensed text-[clamp(3rem,9.5vh,5.8rem)] leading-[0.86] tracking-tight sm:text-[clamp(3.6rem,11vh,5.8rem)]"
+              className="relative z-10 flex flex-col items-center justify-center gap-0.5 select-none font-condensed text-[clamp(2.8rem,8.8vh,5.4rem)] leading-[0.86] tracking-tight sm:text-[clamp(3.3rem,10vh,5.5rem)]"
               style={{ willChange: "transform, opacity" }}
             >
               <span className="text-[#5ED3D5]">D</span>
@@ -573,6 +602,13 @@ export function DivePortalGallery({ posts, source }: DivePortalGalleryProps) {
               <span className="text-[#5ED3D5]">E</span>
             </div>
           </div>
+
+          <div className="absolute inset-x-0 bottom-7 px-5 text-center sm:bottom-9">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9BC2D6]/85">
+              Gulir untuk menyelami dokumentasi riset, uji kolam &amp; kompetisi
+            </span>
+          </div>
+        </div>
         </div>
       </div>
 

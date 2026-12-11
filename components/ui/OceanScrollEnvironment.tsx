@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -29,21 +30,60 @@ interface GodRay {
 }
 
 export function OceanScrollEnvironment() {
+  const pathname = usePathname();
   const bgRef = useRef<HTMLDivElement>(null);
   const raysRef = useRef<HTMLDivElement>(null);
   const turtleOneRef = useRef<HTMLDivElement>(null);
   const turtleTwoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const galleryActiveRef = useRef(false);
+  const rovActiveRef = useRef(false);
+
+  // Re-bind section observers whenever route changes so canvas pauses during #gallery / mobile #rov-viewer
+  useEffect(() => {
+    galleryActiveRef.current = false;
+    rovActiveRef.current = false;
+
+    const galleryEl = document.getElementById("gallery");
+    const rovEl = document.getElementById("rov-viewer");
+
+    const galleryObserver = galleryEl
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (entry) galleryActiveRef.current = entry.isIntersecting;
+          },
+          { threshold: 0.15 }
+        )
+      : null;
+    if (galleryEl && galleryObserver) galleryObserver.observe(galleryEl);
+
+    const rovObserver = rovEl
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (entry) rovActiveRef.current = entry.isIntersecting;
+          },
+          { threshold: 0.2 }
+        )
+      : null;
+    if (rovEl && rovObserver) rovObserver.observe(rovEl);
+
+    return () => {
+      galleryObserver?.disconnect();
+      rovObserver?.disconnect();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (bgRef.current) {
         gsap.to(bgRef.current, {
           keyframes: [
-            { backgroundColor: "#3B7DB0" },
-            { backgroundColor: "#329290" },
-            { backgroundColor: "#084E81" },
-            { backgroundColor: "#04182B" },
+            { backgroundColor: "#052138" },
+            { backgroundColor: "#062B47" },
+            { backgroundColor: "#051F38" },
+            { backgroundColor: "#031426" },
             { backgroundColor: "#020A14" },
           ],
           ease: "none",
@@ -59,7 +99,7 @@ export function OceanScrollEnvironment() {
       if (raysRef.current) {
         gsap.to(raysRef.current, {
           yPercent: -18,
-          opacity: 0.16,
+          opacity: 0.12,
           ease: "none",
           scrollTrigger: {
             trigger: document.documentElement,
@@ -108,7 +148,7 @@ export function OceanScrollEnvironment() {
     });
 
     return () => ctx.revert();
-  }, []);
+  }, [pathname]);
 
   // Multi-layer 60fps Water Physics Canvas: swaying god-rays + caustic arcs + specular bubbles
   useEffect(() => {
@@ -121,8 +161,6 @@ export function OceanScrollEnvironment() {
     let scale = isMobile ? 0.5 : 0.75;
     let width = (canvas.width = Math.round(window.innerWidth * scale));
     let height = (canvas.height = Math.round(window.innerHeight * scale));
-    let galleryActive = false;
-    let rovActive = false;
 
     const handleResize = () => {
       isMobile = window.innerWidth < 768;
@@ -131,35 +169,6 @@ export function OceanScrollEnvironment() {
       height = canvas.height = Math.round(window.innerHeight * scale);
     };
     window.addEventListener("resize", handleResize);
-
-    // Pause background canvas automatically when #gallery chamber or mobile #rov-viewer 3D stage is active
-    const galleryEl = document.getElementById("gallery");
-    const galleryObserver = galleryEl
-      ? new IntersectionObserver(
-          (entries) => {
-            const entry = entries[0];
-            if (entry) galleryActive = entry.isIntersecting;
-          },
-          { threshold: 0.15 }
-        )
-      : null;
-    if (galleryEl && galleryObserver) {
-      galleryObserver.observe(galleryEl);
-    }
-
-    const rovEl = document.getElementById("rov-viewer");
-    const rovObserver = rovEl
-      ? new IntersectionObserver(
-          (entries) => {
-            const entry = entries[0];
-            if (entry) rovActive = entry.isIntersecting;
-          },
-          { threshold: 0.2 }
-        )
-      : null;
-    if (rovEl && rovObserver) {
-      rovObserver.observe(rovEl);
-    }
 
     const count = isMobile ? 16 : 42;
     const particles: OceanParticle[] = Array.from({ length: count }, (_, idx) => {
@@ -193,9 +202,9 @@ export function OceanScrollEnvironment() {
     });
 
     const godRays: GodRay[] = [
-      { xRatio: 0.18, topWidth: 90, bottomWidth: 260, driftSpeed: 0.007, phase: 0, alpha: 0.085 },
-      { xRatio: 0.44, topWidth: 140, bottomWidth: 360, driftSpeed: 0.005, phase: 1.7, alpha: 0.11 },
-      { xRatio: 0.72, topWidth: 110, bottomWidth: 300, driftSpeed: 0.006, phase: 3.1, alpha: 0.08 },
+      { xRatio: 0.18, topWidth: 90, bottomWidth: 260, driftSpeed: 0.007, phase: 0, alpha: 0.055 },
+      { xRatio: 0.44, topWidth: 140, bottomWidth: 360, driftSpeed: 0.005, phase: 1.7, alpha: 0.075 },
+      { xRatio: 0.72, topWidth: 110, bottomWidth: 300, driftSpeed: 0.006, phase: 3.1, alpha: 0.05 },
     ];
 
     let lastScrollY = window.scrollY;
@@ -232,7 +241,10 @@ export function OceanScrollEnvironment() {
 
     let frameParity = 0;
     const render = () => {
-      const paused = document.hidden || galleryActive || (isMobile && rovActive);
+      const paused =
+        document.hidden ||
+        galleryActiveRef.current ||
+        (isMobile && rovActiveRef.current);
       if (!paused) {
         frameParity += 1;
         if (!isMobile || frameParity % 2 === 1) {
@@ -342,8 +354,6 @@ export function OceanScrollEnvironment() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      galleryObserver?.disconnect();
-      rovObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
       if (finePointer) {
@@ -360,14 +370,14 @@ export function OceanScrollEnvironment() {
       {/* Scroll-driven Sagara Depth Background */}
       <div
         ref={bgRef}
-        style={{ backgroundColor: "#5ED3D5" }}
+        style={{ backgroundColor: "#052138" }}
         className="absolute inset-0"
       />
 
       {/* Deep-Sea Rays Background SVG */}
       <div
         ref={raysRef}
-        className="absolute -inset-x-4 -top-8 h-[120vh] opacity-70"
+        className="absolute -inset-x-4 -top-8 h-[120vh] opacity-45"
         style={{ willChange: "transform, opacity" }}
       >
         <Image
@@ -377,9 +387,12 @@ export function OceanScrollEnvironment() {
           unoptimized
           loading="eager"
           sizes="100vw"
-          className="object-cover object-top opacity-75"
+          className="object-cover object-top opacity-60"
         />
       </div>
+
+      {/* Subtle Underwater Contrast Scrim so foreground typography stays crisp */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#020C18]/65 via-[#031426]/25 to-[#020A14]/70" />
 
       {/* Ambient Sea-Turtle Silhouettes Gliding on Scroll */}
       <div
